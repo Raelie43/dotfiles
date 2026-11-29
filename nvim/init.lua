@@ -16,7 +16,6 @@ vim.o.updatetime = 250
 vim.o.timeoutlen = 300
 vim.o.signcolumn = "no"
 vim.o.splitright = true
-vim.o.winborder = "rounded"
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
 
