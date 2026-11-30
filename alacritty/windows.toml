@@ -1,0 +1,5 @@
+[shell]
+working_directory = "B:/"
+
+[terminal]
+shell = { program = "pwsh.exe", args = ["-NoExit", '-Command "&{Import-Module """C:\Program Files\Microsoft Visual Studio\18\Community\Common7\Tools\Microsoft.VisualStudio.DevShell.dll"""; Enter-VsDevShell 821f8e31"', "-SkipAutomaticLocation", '-DevCmdArguments """-arch=x64 -host_arch=x64"""}"' ]}
