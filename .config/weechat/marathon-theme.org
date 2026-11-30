@@ -1,0 +1,81 @@
+#+TITLE: WeeChat Marathon Sci-Fi Theme
+#+DESCRIPTION: Commands to configure WeeChat with high-contrast inverted bars and sharp industrial geometry.
+
+* Bars (High-Contrast Inverted Telemetry)
+Run these to set the top title bar to Chalk (`white` bg, `black` ink) and the bottom status bar to Volt (`green` bg, `black` ink).
+
+#+begin_src text
+/set weechat.bar.title.color_bg white
+/set weechat.bar.title.color_fg black
+/set weechat.bar.title.color_delim black
+
+/set weechat.bar.status.color_bg green
+/set weechat.bar.status.color_fg black
+/set weechat.bar.status.color_delim black
+
+/set weechat.bar.buflist.color_bg default
+/set weechat.bar.buflist.color_fg white
+
+/set weechat.bar.nicklist.color_bg default
+/set weechat.bar.nicklist.color_fg white
+#+end_src
+
+* Borders & Separators
+Sharp single-line dividers matching tmux and Neovim.
+
+#+begin_src text
+/set weechat.color.separator darkgray
+/set weechat.look.separator_horizontal "─"
+/set weechat.look.separator_vertical "│"
+/set weechat.look.bar_more_left "◂"
+/set weechat.look.bar_more_right "▸"
+/set weechat.look.bar_more_up "▴"
+/set weechat.look.bar_more_down "▾"
+/set weechat.look.prefix_align_max 14
+/set weechat.look.prefix_suffix "│"
+#+end_src
+
+* Chat, Nicks & Highlights
+Matte background with crisp text, Volt self-nick, and Signal Red highlights.
+
+#+begin_src text
+/set weechat.color.chat default
+/set weechat.color.chat_bg default
+/set weechat.color.chat_time darkgray
+/set weechat.color.chat_time_delimiters darkgray
+/set weechat.color.chat_delimiters darkgray
+/set weechat.color.chat_prefix_suffix darkgray
+
+/set weechat.color.chat_nick_self *green
+/set weechat.color.chat_nick_other cyan
+/set weechat.color.chat_host darkgray
+/set weechat.color.chat_channel *cyan
+
+/set weechat.color.chat_highlight *white
+/set weechat.color.chat_highlight_bg red
+/set weechat.color.chat_prefix_error *red
+/set weechat.color.chat_prefix_network cyan
+/set weechat.color.chat_prefix_action yellow
+#+end_src
+
+* Status Bar Indicators & Buflist
+High-visibility alerts for unread messages and mentions.
+
+#+begin_src text
+/set weechat.color.status_name *black
+/set weechat.color.status_number *black
+/set weechat.color.status_time black
+/set weechat.color.status_data_msg *black
+/set weechat.color.status_data_highlight *red
+/set weechat.color.status_data_private *red
+
+/set buflist.format.buffer "${format_number}${indent}${format_nick_prefix}${color_hotlist}${format_name}"
+/set weechat.color.chat_buffer *white
+#+end_src
+
+* Save Configuration
+Persist all changes to =weechat.conf=.
+
+#+begin_src text
+/save
+#+end_src

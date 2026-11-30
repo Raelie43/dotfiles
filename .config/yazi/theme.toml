@@ -1,0 +1,70 @@
+# Marathon Sci-Fi Theme for Yazi
+
+[mgr]
+cwd = { fg = "#C8FF00", bold = true }
+
+hovered         = { fg = "#101214", bg = "#C8FF00", bold = true }
+preview_hovered = { fg = "#101214", bg = "#EAECEF", bold = true }
+
+find_keyword  = { fg = "#101214", bg = "#FFD600", bold = true }
+find_position = { fg = "#00E5FF", bg = "reset", bold = true }
+
+marker_copied   = { fg = "#C8FF00", bg = "#C8FF00" }
+marker_cut      = { fg = "#FF3B1D", bg = "#FF3B1D" }
+marker_marked   = { fg = "#00E5FF", bg = "#00E5FF" }
+marker_selected = { fg = "#FFD600", bg = "#FFD600" }
+
+count_copied   = { fg = "#101214", bg = "#C8FF00", bold = true }
+count_cut      = { fg = "#FFFFFF", bg = "#FF3B1D", bold = true }
+count_selected = { fg = "#101214", bg = "#FFD600", bold = true }
+
+border_symbol = "│"
+border_style  = { fg = "#30363D" }
+
+[tabs]
+active    = { fg = "#101214", bg = "#C8FF00", bold = true }
+inactive  = { fg = "#7D8590", bg = "#181B20" }
+sep_inner = { open = "", close = "" }
+sep_outer = { open = "", close = "" }
+
+[mode]
+normal_main = { fg = "#101214", bg = "#C8FF00", bold = true }
+normal_alt  = { fg = "#EAECEF", bg = "#22272E", bold = true }
+
+select_main = { fg = "#101214", bg = "#FFD600", bold = true }
+select_alt  = { fg = "#EAECEF", bg = "#22272E", bold = true }
+
+unset_main  = { fg = "#FFFFFF", bg = "#FF3B1D", bold = true }
+unset_alt   = { fg = "#EAECEF", bg = "#22272E", bold = true }
+
+[status]
+overall   = { fg = "#EAECEF", bg = "#181B20" }
+sep_left  = { open = "", close = "" }
+sep_right = { open = "", close = "" }
+
+progress_label  = { fg = "#101214", bg = "#C8FF00", bold = true }
+progress_normal = { fg = "#C8FF00", bg = "#22272E" }
+progress_error  = { fg = "#FF3B1D", bg = "#22272E" }
+
+perm_sep   = { fg = "#6E7681" }
+perm_type  = { fg = "#00E5FF" }
+perm_read  = { fg = "#C8FF00" }
+perm_write = { fg = "#FF3B1D" }
+perm_exec  = { fg = "#FFD600" }
+
+[input]
+border   = { fg = "#C8FF00" }
+title    = { fg = "#101214", bg = "#C8FF00", bold = true }
+value    = { fg = "#EAECEF" }
+selected = { reversed = true }
+
+[filetype]
+rules = [
+	{ mime = "image/*", fg = "#FFD600" },
+	{ mime = "{audio,video}/*", fg = "#E040FB" },
+	{ mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#FF3B1D" },
+	{ url = "*", is = "orphan", fg = "#FF3B1D", bold = true },
+	{ url = "*", is = "exec", fg = "#C8FF00", bold = true },
+	{ url = "*/", fg = "#00E5FF", bold = true },
+	{ url = "*", fg = "#EAECEF" },
+]

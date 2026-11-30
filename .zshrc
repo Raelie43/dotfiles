@@ -94,19 +94,32 @@ alias cpp20="c++ -std=c++20 -Wall -Wextra -pedantic"
 # ==============================================================================
 # Prompt & Terminal Title
 # ==============================================================================
+
 # Quietly update the terminal title bar with current directory
 function set_win_title() {
   print -Pn "\e]0;%~\a"
 }
 precmd_functions+=(set_win_title)
 
-# Single-character prompt:
-# - Adds a subtle blank line before each prompt for "page" breathing room
-# - Uses %F{#D8D3C8} (Warm Ink) on success, %F{#B85D55} (Rust Ink) on error
-PROMPT=$'\n%(?.%F{#D8D3C8}.%F{#B85D55})›%f '
-
-# Minimal right-hand prompt showing ONLY the active git branch in faded graphite
+# --- MARATHON SCI-FI PROMPT ---
+setopt PROMPT_SUBST
 autoload -Uz vcs_info
-precmd_functions+=(vcs_info)
-zstyle ':vcs_info:git:*' formats '%F{#6E6A63}%b%f'
-RPROMPT='${vcs_info_msg_0_}'
+
+# Format git branch block (Cyber Cyan bg, Dark Ink fg)
+zstyle ':vcs_info:*' enable git
+zstyle ':vcs_info:git:*' formats ' %K{#00E5FF}%F{#101214}%B %b %b%f%k'
+zstyle ':vcs_info:git:*' actionformats ' %K{#FF3B1D}%F{#FFFFFF}%B %b|%a %b%f%k'
+
+precmd() {
+  vcs_info
+}
+
+# Status block: Volt on success, Signal Red on error
+MARATHON_STATUS="%(?.%K{#C8FF00}%F{#101214}%B OK %b%f%k.%K{#FF3B1D}%F{#FFFFFF}%B ERR %b%f%k)"
+
+# Directory block: Bright Chalk bg, Dark Ink fg (truncated to last 3 dirs)
+MARATHON_DIR="%K{#EAECEF}%F{#101214}%B %3~ %b%f%k"
+
+# Main Prompt & Right Telemetry Clock
+PROMPT="${MARATHON_STATUS} ${MARATHON_DIR}\${vcs_info_msg_0_} %F{#C8FF00}▸%f "
+RPROMPT="%F{#6E7681}[ %T ]%f"

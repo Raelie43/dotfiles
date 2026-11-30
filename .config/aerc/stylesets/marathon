@@ -1,0 +1,49 @@
+# Marathon Sci-Fi styleset for aerc
+*.default = true
+*.normal = true
+
+default.fg = #EAECEF
+default.bg = #101214
+
+error.fg = #101214
+error.bg = #FF3B1D
+error.bold = true
+
+warning.fg = #101214
+warning.bg = #FFD600
+
+success.fg = #101214
+success.bg = #C8FF00
+
+title.fg = #101214
+title.bg = #EAECEF
+title.bold = true
+
+header.fg = #00E5FF
+header.bold = true
+
+statusline_default.fg = #101214
+statusline_default.bg = #EAECEF
+statusline_default.bold = true
+
+statusline_error.fg = #FFFFFF
+statusline_error.bg = #FF3B1D
+statusline_error.bold = true
+
+tab.fg = #7D8590
+tab.bg = #181B20
+tab.selected.fg = #101214
+tab.selected.bg = #C8FF00
+tab.selected.bold = true
+
+border.fg = #30363D
+border.bg = #101214
+
+msglist_default.fg = #EAECEF
+msglist_unread.fg = #FFFFFF
+msglist_unread.bold = true
+msglist_flagged.fg = #FF3B1D
+msglist_flagged.bold = true
+msglist_selected.fg = #101214
+msglist_selected.bg = #C8FF00
+msglist_selected.bold = true

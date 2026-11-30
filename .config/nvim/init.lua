@@ -5,6 +5,7 @@
 vim.loader.enable()
 
 vim.o.number = false
+vim.o.cursorline = true
 vim.o.ignorecase = true
 vim.o.smartcase = true
 vim.o.hlsearch = false
@@ -18,10 +19,10 @@ vim.o.signcolumn = "no"
 vim.o.splitright = true
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
-vim.o.laststatus = 0
+vim.o.laststatus = 3 -- Single global high-contrast status bar
 vim.o.cmdheight = 0
 vim.o.ruler = false
-vim.o.fillchars = "eob: "
+vim.o.fillchars = "eob: ,vert:│,horiz:─,horizup:┴,horizdown:┬,vertleft:┤,vertright:├,verthoriz:┼"
 vim.o.winborder = "single"
 vim.diagnostic.config({
 	virtual_text = false,
@@ -34,7 +35,28 @@ if vim.fn.has("win32") == 1 then
 	vim.o.shell = "pwsh"
 end
 
-vim.cmd.colorscheme("minimalism")
+vim.cmd.colorscheme("marathon")
+
+-- Apply Marathon high-contrast highlights for mini.statusline & borders
+local function apply_marathon_ui()
+	local hl = vim.api.nvim_set_hl
+	hl(0, "MiniStatuslineModeNormal", { fg = "#101214", bg = "#C8FF00", bold = true }) -- Volt
+	hl(0, "MiniStatuslineModeInsert", { fg = "#101214", bg = "#00E5FF", bold = true }) -- Cyber Cyan
+	hl(0, "MiniStatuslineModeVisual", { fg = "#101214", bg = "#FFD600", bold = true }) -- Hazard Amber
+	hl(0, "MiniStatuslineModeReplace", { fg = "#FFFFFF", bg = "#FF3B1D", bold = true }) -- Signal Red
+	hl(0, "MiniStatuslineModeCommand", { fg = "#101214", bg = "#EAECEF", bold = true }) -- Chalk
+	hl(0, "MiniStatuslineModeOther", { fg = "#101214", bg = "#EAECEF", bold = true })
+	hl(0, "MiniStatuslineDevinfo", { fg = "#EAECEF", bg = "#22272E", bold = true })
+	hl(0, "MiniStatuslineFilename", { fg = "#101214", bg = "#EAECEF", bold = true }) -- Bright Chalk bar
+	hl(0, "MiniStatuslineFileinfo", { fg = "#EAECEF", bg = "#181B20" })
+	hl(0, "MiniStatuslineInactive", { fg = "#6E7681", bg = "#181B20" })
+end
+
+apply_marathon_ui()
+vim.api.nvim_create_autocmd("ColorScheme", {
+	pattern = "marathon",
+	callback = apply_marathon_ui,
+})
 
 -- Space as leader key
 vim.g.mapleader = vim.keycode("<Space>")
@@ -45,10 +67,6 @@ vim.cmd("autocmd FileType man wincmd L")
 -- ========================================================================== --
 -- ==                               PLUGINS                                == --
 -- ========================================================================== --
-
--- NOTE: To install a plugin you just need to add the URL to the repository.
--- But as soon as you need to add more information, like the git branch or
--- commit, use the "plugin spec" form. See :help vim.pack
 
 vim.pack.add({
 	"https://github.com/folke/zen-mode.nvim",
@@ -64,10 +82,9 @@ vim.pack.add({
 })
 
 -- ========================================================================== --
--- ==                         WRITING CONFIGURATION                         == --
+-- ==                         WRITING CONFIGURATION                        == --
 -- ========================================================================== --
 
--- Writing defaults
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = { "markdown", "text" },
 	callback = function()
@@ -101,6 +118,7 @@ vim.api.nvim_create_autocmd("FileType", {
 -- ========================================================================== --
 -- ==                         PLUGIN CONFIGURATION                         == --
 -- ========================================================================== --
+
 require("mini.ai").setup()
 require("mini.bufremove").setup()
 require("mini.completion").setup({ lsp_completion = { source_func = "omnifunc", auto_setup = false } })
@@ -114,7 +132,33 @@ require("mini.notify").setup({
 require("mini.pairs").setup()
 require("mini.snippets").setup({})
 require("mini.surround").setup()
-require("mini.statusline").setup()
+
+-- Sharp Marathon Telemetry Statusline
+local statusline = require("mini.statusline")
+statusline.setup({
+	use_icons = false,
+	content = {
+		active = function()
+			local mode, mode_hl = statusline.section_mode({ trunc_width = 120 })
+			local git = statusline.section_git({ trunc_width = 75 })
+			local diagnostics = statusline.section_diagnostics({ trunc_width = 75 })
+			local filename = statusline.section_filename({ trunc_width = 140 })
+			local fileinfo = statusline.section_fileinfo({ trunc_width = 120 })
+			local location = "%l:%v // %p%%"
+
+			return statusline.combine_groups({
+				{ hl = mode_hl, strings = { string.upper(mode) } },
+				{ hl = "MiniStatuslineDevinfo", strings = { git, diagnostics } },
+				"%<",
+				{ hl = "MiniStatuslineFilename", strings = { filename } },
+				"%=",
+				{ hl = "MiniStatuslineFileinfo", strings = { string.upper(fileinfo) } },
+				{ hl = mode_hl, strings = { location } },
+			})
+		end,
+	},
+})
+
 require("oil").setup({
 	default_file_explorer = true,
 	columns = { "icon" },
@@ -126,7 +170,11 @@ require("orgmode").setup({
 	org_agenda_files = "~/orgfiles/**/*",
 	org_default_notes_file = "~/orgfiles/refile.org",
 })
-require("toggleterm").setup()
+require("toggleterm").setup({
+	float_opts = {
+		border = "single",
+	},
+})
 require("trouble").setup()
 require("zen-mode").setup({
 	window = {
@@ -145,29 +193,19 @@ miniclue.setup({
 		config = { border = "single" },
 	},
 	triggers = {
-		-- Leader triggers
 		{ mode = { "n", "x" }, keys = "<Leader>" },
-		-- `[` and `]` keys
 		{ mode = "n", keys = "[" },
 		{ mode = "n", keys = "]" },
-		-- Built-in completion
 		{ mode = "i", keys = "<C-x>" },
-		-- `g` key
 		{ mode = { "n", "x" }, keys = "g" },
-		-- Marks
 		{ mode = { "n", "x" }, keys = "'" },
 		{ mode = { "n", "x" }, keys = "`" },
-		-- Registers
 		{ mode = { "n", "x" }, keys = '"' },
 		{ mode = { "i", "c" }, keys = "<C-r>" },
-		-- Window commands
 		{ mode = "n", keys = "<C-w>" },
-		-- `z` key
 		{ mode = { "n", "x" }, keys = "z" },
 	},
-
 	clues = {
-		-- Enhance this by adding descriptions for <Leader> mapping groups
 		{ mode = "n", keys = "<Leader>b", desc = "+Buffers" },
 		{ mode = "n", keys = "<Leader>f", desc = "+Find" },
 		{ mode = "n", keys = "<Leader>o", desc = "+Org" },
@@ -185,19 +223,15 @@ miniclue.setup({
 })
 
 -- Treesitter setup
--- Try to update all parsers after a plugin update
 vim.api.nvim_create_autocmd("PackChanged", {
 	pattern = "nvim-treesitter",
 	desc = "Update treesitter parsers",
 	command = "TSUpdate",
 })
 
--- NOTE: treesitter features **must** be enabled manually
--- https://github.com/nvim-treesitter/nvim-treesitter#supported-features
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = { "lua", "vim", "help", "c", "rust", "odin" },
 	callback = function()
-		-- Enable treesitter based syntax highlight
 		pcall(vim.treesitter.start)
 	end,
 })
@@ -214,7 +248,6 @@ require("conform").setup({
 		},
 	},
 	format_on_save = {
-		-- These options will be passed to conform.format()
 		timeout_ms = 500,
 		lsp_format = "fallback",
 	},
@@ -245,6 +278,7 @@ vim.lsp.enable("ols")
 -- ========================================================================== --
 -- ==                              KEYMAPS                                 == --
 -- ========================================================================== --
+
 -- Close buffer and preserve window layout
 vim.keymap.set("n", "<leader>bc", "<cmd>lua pcall(MiniBufremove.delete)<cr>", { desc = "Close buffer" })
 
@@ -275,7 +309,7 @@ vim.keymap.set(
 -- File explorer
 vim.keymap.set("n", "-", "<CMD>Oil<CR>", { desc = "Open parent directory" })
 
--- Fuzzy finding
+-- Fuzzy finding (Marathon High-Contrast Palette)
 local FzfLua = require("fzf-lua")
 FzfLua.setup({
 	winopts = {
@@ -285,12 +319,28 @@ FzfLua.setup({
 	fzf_opts = {
 		["--no-scrollbar"] = "",
 		["--info"] = "hidden",
+		["--pointer"] = "▸",
+		["--marker"] = "█",
+	},
+	fzf_colors = {
+		["fg"] = "#EAECEF",
+		["bg"] = "#101214",
+		["hl"] = "#00E5FF",
+		["fg+"] = "#101214",
+		["bg+"] = "#C8FF00", -- Bright Volt selection bar
+		["hl+"] = "#101214",
+		["info"] = "#6E7681",
+		["prompt"] = "#C8FF00",
+		["pointer"] = "#101214",
+		["marker"] = "#FF3B1D",
+		["border"] = "#30363D",
+		["header"] = "#00E5FF",
 	},
 })
-vim.keymap.set("n", "<leader>fb", FzfLua.buffers, { desc = "Buffers" }) -- Buffers
-vim.keymap.set("n", "<leader>fc", FzfLua.colorschemes, { desc = "Color Schemes" }) -- Color Schemes
-vim.keymap.set("n", "<leader>fd", FzfLua.diagnostics_document, { desc = "Diagnostics" }) -- Diagnostics
-vim.keymap.set("n", "<leader>ff", FzfLua.files, { desc = "Files" }) -- Files
-vim.keymap.set("n", "<leader>fg", FzfLua.live_grep, { desc = "Grep" }) -- Live grep
-vim.keymap.set("n", "<leader>fl", FzfLua.blines, { desc = "Lines" }) -- Lines in current buffer
-vim.keymap.set("n", "<leader>fr", FzfLua.oldfiles, { desc = "Recent" }) -- Recent files
+vim.keymap.set("n", "<leader>fb", FzfLua.buffers, { desc = "Buffers" })
+vim.keymap.set("n", "<leader>fc", FzfLua.colorschemes, { desc = "Color Schemes" })
+vim.keymap.set("n", "<leader>fd", FzfLua.diagnostics_document, { desc = "Diagnostics" })
+vim.keymap.set("n", "<leader>ff", FzfLua.files, { desc = "Files" })
+vim.keymap.set("n", "<leader>fg", FzfLua.live_grep, { desc = "Grep" })
+vim.keymap.set("n", "<leader>fl", FzfLua.blines, { desc = "Lines" })
+vim.keymap.set("n", "<leader>fr", FzfLua.oldfiles, { desc = "Recent" })
