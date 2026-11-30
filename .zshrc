@@ -107,8 +107,8 @@ autoload -Uz vcs_info
 
 # Format git branch block (Cyber Cyan bg, Dark Ink fg)
 zstyle ':vcs_info:*' enable git
-zstyle ':vcs_info:git:*' formats ' %K{#00E5FF}%F{#101214}%B %b %b%f%k'
-zstyle ':vcs_info:git:*' actionformats ' %K{#FF3B1D}%F{#FFFFFF}%B %b|%a %b%f%k'
+zstyle ':vcs_info:git:*' formats ' %K{#00E5FF}%F{#101214}%B %b %%b%f%k'
+zstyle ':vcs_info:git:*' actionformats ' %K{#FF3B1D}%F{#FFFFFF}%B %b|%a %%b%f%k'
 
 precmd() {
   vcs_info
