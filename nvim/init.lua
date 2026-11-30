@@ -10,7 +10,7 @@ vim.o.smartcase = true
 vim.o.hlsearch = false
 vim.o.tabstop = 4
 vim.o.shiftwidth = 4
-vim.o.showmode = true
+vim.o.showmode = false
 vim.o.termguicolors = true
 vim.o.updatetime = 250
 vim.o.timeoutlen = 300
@@ -18,11 +18,23 @@ vim.o.signcolumn = "no"
 vim.o.splitright = true
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
+vim.o.laststatus = 0
+vim.o.cmdheight = 0
+vim.o.ruler = false
+vim.o.fillchars = "eob: "
+vim.o.winborder = "single"
+vim.diagnostic.config({
+	virtual_text = false,
+	signs = false,
+	underline = true,
+	float = { border = "single" },
+})
 
 if vim.fn.has("win32") == 1 then
+	vim.o.shell = "pwsh"
 end
 
-vim.cmd.colorscheme("zhixu")
+vim.cmd.colorscheme("minimalism")
 
 -- Space as leader key
 vim.g.mapleader = vim.keycode("<Space>")
@@ -46,7 +58,7 @@ vim.pack.add({
 	"https://github.com/stevearc/conform.nvim",
 	"https://github.com/ibhagwan/fzf-lua",
 	"https://github.com/akinsho/toggleterm.nvim",
-	-- "https://github.com/neovim/nvim-lspconfig",
+	"https://github.com/neovim/nvim-lspconfig",
 	{ src = "https://github.com/nvim-mini/mini.nvim", version = "main" },
 	{ src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
 })
@@ -71,6 +83,9 @@ vim.api.nvim_create_autocmd("FileType", {
 
 		vim.opt_local.formatoptions:remove({ "c", "r", "o" })
 
+		vim.opt_local.makeprg = "vale --output=line --no-wrap %"
+		vim.opt_local.errorformat = "%f:%l:%c:%m"
+
 		-- Visual line navigation
 		vim.keymap.set("n", "j", "gj", { buffer = true })
 		vim.keymap.set("n", "k", "gk", { buffer = true })
@@ -90,26 +105,44 @@ require("mini.ai").setup()
 require("mini.bufremove").setup()
 require("mini.completion").setup({ lsp_completion = { source_func = "omnifunc", auto_setup = false } })
 require("mini.extra").setup()
-require("mini.icons").setup({ style = "glyph" })
+require("mini.icons").setup({ style = "ascii" })
 require("mini.jump").setup()
-require("mini.notify").setup({ lsp_progress = { enable = false } })
+require("mini.notify").setup({
+	lsp_progress = { enable = false },
+	config = { border = "single" },
+})
 require("mini.pairs").setup()
 require("mini.snippets").setup({})
 require("mini.surround").setup()
 require("mini.statusline").setup()
-require("oil").setup({ default_file_explorer = true })
+require("oil").setup({
+	default_file_explorer = true,
+	columns = { "icon" },
+	view_options = {
+		show_hidden = true,
+	},
+})
 require("orgmode").setup({
 	org_agenda_files = "~/orgfiles/**/*",
 	org_default_notes_file = "~/orgfiles/refile.org",
 })
 require("toggleterm").setup()
 require("trouble").setup()
-require("zen-mode").setup()
+require("zen-mode").setup({
+	window = {
+		backdrop = 1,
+		width = 0.65,
+	},
+	plugins = {
+		tmux = { enabled = true },
+	},
+})
 
 local miniclue = require("mini.clue")
 miniclue.setup({
 	window = {
-		delay = 0,
+		delay = 400,
+		config = { border = "single" },
 	},
 	triggers = {
 		-- Leader triggers
@@ -162,7 +195,7 @@ vim.api.nvim_create_autocmd("PackChanged", {
 -- NOTE: treesitter features **must** be enabled manually
 -- https://github.com/nvim-treesitter/nvim-treesitter#supported-features
 vim.api.nvim_create_autocmd("FileType", {
-	pattern = { "lua", "vim", "help", "c", "rust" },
+	pattern = { "lua", "vim", "help", "c", "rust", "odin" },
 	callback = function()
 		-- Enable treesitter based syntax highlight
 		pcall(vim.treesitter.start)
@@ -188,25 +221,26 @@ require("conform").setup({
 })
 
 -- LSP setup
--- vim.api.nvim_create_autocmd("LspAttach", {
--- 	desc = "LSP actions",
--- 	callback = function(event)
--- 		local opts = { buffer = event.buf }
--- 		vim.keymap.set("n", "K", "<cmd>lua vim.lsp.buf.hover()<cr>", opts)
--- 		vim.keymap.set("n", "gd", "<cmd>lua vim.lsp.buf.definition()<cr>", opts)
--- 		vim.keymap.set("n", "grd", "<cmd>lua vim.lsp.buf.declaration()<cr>", opts)
--- 		vim.keymap.set({ "n", "x" }, "gq", "<cmd>lua vim.lsp.buf.format({async = true})<cr>", opts)
---
--- 		local id = vim.tbl_get(event, "data", "client_id")
--- 		local client = id and vim.lsp.get_client_by_id(id)
---
--- 		if client and client:supports_method("textDocument/completion") then
--- 			vim.bo[event.buf].omnifunc = "v:lua.MiniCompletion.completefunc_lsp"
--- 		end
--- 	end,
--- })
---
--- vim.lsp.enable("clangd")
+vim.api.nvim_create_autocmd("LspAttach", {
+	desc = "LSP actions",
+	callback = function(event)
+		local opts = { buffer = event.buf }
+		vim.keymap.set("n", "K", "<cmd>lua vim.lsp.buf.hover()<cr>", opts)
+		vim.keymap.set("n", "gd", "<cmd>lua vim.lsp.buf.definition()<cr>", opts)
+		vim.keymap.set("n", "grd", "<cmd>lua vim.lsp.buf.declaration()<cr>", opts)
+		vim.keymap.set({ "n", "x" }, "gq", "<cmd>lua vim.lsp.buf.format({async = true})<cr>", opts)
+
+		local id = vim.tbl_get(event, "data", "client_id")
+		local client = id and vim.lsp.get_client_by_id(id)
+
+		if client and client:supports_method("textDocument/completion") then
+			vim.bo[event.buf].omnifunc = "v:lua.MiniCompletion.completefunc_lsp"
+		end
+	end,
+})
+
+vim.lsp.enable("rust_analyzer")
+vim.lsp.enable("ols")
 
 -- ========================================================================== --
 -- ==                              KEYMAPS                                 == --
@@ -243,6 +277,16 @@ vim.keymap.set("n", "-", "<CMD>Oil<CR>", { desc = "Open parent directory" })
 
 -- Fuzzy finding
 local FzfLua = require("fzf-lua")
+FzfLua.setup({
+	winopts = {
+		border = "single",
+		preview = { border = "single", title = false },
+	},
+	fzf_opts = {
+		["--no-scrollbar"] = "",
+		["--info"] = "hidden",
+	},
+})
 vim.keymap.set("n", "<leader>fb", FzfLua.buffers, { desc = "Buffers" }) -- Buffers
 vim.keymap.set("n", "<leader>fc", FzfLua.colorschemes, { desc = "Color Schemes" }) -- Color Schemes
 vim.keymap.set("n", "<leader>fd", FzfLua.diagnostics_document, { desc = "Diagnostics" }) -- Diagnostics
