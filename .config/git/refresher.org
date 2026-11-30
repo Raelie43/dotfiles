@@ -1,0 +1,49 @@
+#+TITLE: Git Cheatsheet
+#+STARTUP: showall
+
+* Everyday Workflow
+| Command | Action |
+|---------+--------|
+| =git status -sb= | Compact status showing branch and modified files |
+| =git add -p= | Interactively stage specific hunks (chunks) of changes |
+| =git diff= / =git diff --staged= | View unstaged / staged changes |
+| =git commit -m "msg"= | Commit staged changes |
+| =git commit --amend= | Add staged changes to the previous commit or edit its message |
+| =git log --oneline --graph -n 15= | Compact visual commit history |
+| =git show <hash>= | Inspect commit message and diff for a specific commit |
+
+* Branches & Syncing
+| Command | Action |
+|---------+--------|
+| =git switch -c <branch>= | Create and switch to a new branch |
+| =git switch -= | Switch back to the previous branch |
+| =git branch -d <branch>= | Delete a merged local branch (=-D= to force) |
+| =git fetch --prune= | Fetch remote updates and remove stale remote-tracking branches |
+| =git pull --rebase= | Pull upstream changes and replay your local commits cleanly on top |
+| =git push -u origin <branch>= | Push new branch and set upstream tracking |
+
+* Stashing (Temporary Shelving)
+| Command | Action |
+|---------+--------|
+| =git stash push -m "note"= | Shelve uncommitted changes with a label |
+| =git stash list= | Show all saved stashes |
+| =git stash pop= | Re-apply latest stash and remove it from stash list |
+| =git stash drop stash@{0}= | Delete a stash without applying it |
+
+* Undoing & Fixing Mistakes (Before Pushing)
+| Scenario | Command |
+|----------+---------|
+| Unstage a file (keep edits) | =git restore --staged <file>= |
+| Discard local edits in a file | =git restore <file>= |
+| Undo last commit, keep changes staged | =git reset --soft HEAD~1= |
+| Undo last commit, keep changes unstaged | =git reset HEAD~1= |
+| Clean up/squash last 3 commits | =git rebase -i HEAD~3= |
+| Recover a "lost" commit or branch | =git reflog= -> =git switch -c recovery <hash>= |
+
+* Patches & Email Collaboration
+| Command | Action |
+|---------+--------|
+| =git format-patch -1 HEAD= | Export latest commit as a =.patch= file |
+| =git format-patch -o /tmp/p main..HEAD= | Export all commits on current branch as numbered patches |
+| =git apply --check file.patch= | Test if a patch applies cleanly |
+| =git am -s < file.patch= | Apply an emailed patch as a commit with =Signed-off-by= |

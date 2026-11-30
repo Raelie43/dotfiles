@@ -1,0 +1,60 @@
+#+TITLE: aerc Power-User Features & PGP Guide
+#+STARTUP: showall
+
+* What PGP Does in aerc
+PGP (via =gpg=) gives email two optional security layers:
+- *Signing (=:sign=):* Adds a tamper-proof cryptographic stamp proving the email genuinely came from you and wasn't modified. Everyone can still read the email.
+- *Encryption (=:encrypt=):* Scrambles the message body using the recipient's public key so only their private key can unlock and read it.
+
+** Everyday PGP Commands in aerc
+| Command | When to Use |
+|---------+-------------|
+| =:sign= | Run on the compose/review screen to attach your digital signature |
+| =:encrypt= | Run on the compose/review screen to encrypt the email (requires recipient's public key in =gpg=) |
+| =:attach-key= | Attach your public PGP key to an email so someone else can verify you or send you encrypted mail |
+| =:import-key= | Run when viewing an email that has someone's =.asc= public key attached to save it to your keyring |
+
+* Threading & Inbox Triage
+Heavy email users rarely read messages one-by-one chronologically—they group conversations into threads and process in batches.
+
+| Key / Command | Action |
+|---------------+--------|
+| =T= | Toggle threaded view (groups replies into a collapsible tree) |
+| =zc= / =zo= | Collapse / expand the selected conversation thread |
+| =zM= / =zR= | Collapse / expand *all* threads in the current folder |
+| =v= | Mark / unmark a message for bulk action |
+| =V= | Enter visual mode (select a range of messages with =j=/=k=) |
+| =:mark -a= | Mark all messages in the current view |
+| =:mark -t= | Invert selection (mark unmarked, unmark marked) |
+| =:read -t= | Toggle read/unread on all marked messages |
+| =:archive flat= | Move marked messages to your configured Archive folder |
+| =:mv <folder>= | Move marked messages to any folder (e.g., =:mv Receipts=) |
+
+* Searching & Filtering
+Instead of scrolling through hundreds of emails, slice your inbox temporarily.
+
+| Command | Action |
+|---------+--------|
+| =/= + =<text>= | Search subjects and senders in the current folder |
+| =\= + =<text>= | Filter the message list to *only* show matching messages |
+| =:filter -u= | Show only unread messages |
+| =:filter -f <name>= | Show only emails from a specific person or domain |
+| =:filter -d "7d..now"= | Show emails from the last 7 days (supports relative dates) |
+| =:filter -H "List-Id:"= | Filter by a specific email header |
+| =:clear= | Clear all active filters and restore the full folder view |
+
+* Multiple Accounts, Aliases & Compose Tricks
+| Key / Command | Action |
+|---------------+--------|
+| =Ctrl+n= / =Ctrl+p= | Switch between open account tabs |
+| =:compose -H "Reply-To: addr"= | Start a new email with a custom header |
+| =:cc <addr>= / =:bcc <addr>= | Add CC or BCC recipients from the review screen |
+| =:attach <path>= | Attach a file (supports Tab path completion) |
+| =:postpone= | Save current draft to your Drafts folder and close compose |
+| =:recall= | Re-open a postponed draft from your Drafts folder |
+| =:pipe <cmd>= | Send the current email's raw text into any CLI tool (e.g., =:pipe grep -i url=) |
+
+* Customizing & Automating (=binds.conf= & =accounts.conf=)
+- *Templates:* Store reusable boilerplate text in =~/.config/aerc/templates/= and compose with =:compose -T <template_name>=.
+- *Folder Hooks:* You can set per-folder behavior in =aerc.conf= (for example, auto-sorting newsletters or hiding deleted items immediately).
+- *Built-in Docs:* Run =:help binds=, =:help config=, or =:help templates= inside =aerc= anytime to open the exact manual page in a new tab.

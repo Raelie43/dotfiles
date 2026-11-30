@@ -1,0 +1,92 @@
+#+TITLE: Modern CLI Cheatsheet (rg, fd, yazi, bat, dust, btop)
+#+STARTUP: showall
+
+* 1. ripgrep (=rg=) — Search Inside Files
+Automatically skips =.gitignore= paths, hidden files, and binary files.
+
+| Command | Action |
+|---------+--------|
+| =rg "pattern"= | Recursively search ="pattern"= in current directory |
+| =rg -i "pattern"= | Case-insensitive search (=rg -S= is smart-case: sensitive only if uppercase is used) |
+| =rg -w "word"= | Match whole word only |
+| =rg -l "pattern"= | Print *only* filenames containing a match |
+| =rg -t lua "setup"= | Search only Lua files (=rg --type-list= shows all types) |
+| =rg -g "*.org" "TODO"= | Filter files using a glob pattern (=!*.min.js= excludes a glob) |
+| =rg -. "pattern"= | Include hidden files/dotfiles (=rg -uu= searches everything, ignoring =.gitignore=) |
+| =rg -C 3 "pattern"= | Show 3 lines of context before and after each match |
+
+* 2. =fd= — Find Files & Directories
+Fast, colorized replacement for =find=. Uses regex by default and ignores =.gitignore=.
+
+| Command | Action |
+|---------+--------|
+| =fd config= | Find files/folders with =config= in the name |
+| =fd -e org= | Find all files with extension =.org= |
+| =fd -t f= / =fd -t d= | Filter by type: files only (=f=) or directories only (=d=) |
+| =fd -H "init"= | Include hidden files and directories |
+| =fd -E node_modules= | Exclude a directory from results |
+| =fd -e log -X rm= | Execute a command once across all found results (=-x= runs once per file) |
+
+* 3. =yazi= — Terminal File Manager
+Uses =fd= and =rg= under the hood. Config lives in =~/.config/yazi/= (=yazi.toml=, =theme.toml=).
+
+** Navigation & Searching
+| Key | Action |
+|-----+--------|
+| =h= / =j= / =k= / =l= | Left (parent), down, up, right (enter/open) |
+| =gg= / =G= | Jump to top / bottom of list |
+| =.= | Toggle hidden dotfiles |
+| =f= | Live-filter files in current directory |
+| =/= / =?= | Find next / previous matching filename |
+| =s= | Search filenames recursively via =fd= |
+| =S= | Search file contents recursively via =rg= |
+| =z= / =Z= | Jump via =zoxide= / =fzf= |
+
+** File Operations & Tabs
+| Key | Action |
+|-----+--------|
+| =Space= / =v= | Select current item / enter visual selection mode |
+| =y= / =x= / =p= | Yank (copy), cut, or paste selected files |
+| =d= / =D= | Move to trash / permanently delete |
+| =a= | Create file (end name with =/= to create a directory, e.g., =notes/=) |
+| =r= | Rename file (bulk-renames in =$EDITOR= if multiple files are selected) |
+| =cc= / =cf= | Copy full file path / copy filename to clipboard |
+| =;= / =:= | Run shell command / run blocking shell command |
+| =t= / =[= / =]= | New tab / previous tab / next tab |
+| =q= | Quit (=Q= quits without changing shell working directory if using wrapper) |
+
+* 4. =bat= — Syntax-Highlighted =cat=
+Set =export BAT_THEME="ansi"= in your shell profile so it uses your dark paper palette.
+
+| Command | Action |
+|---------+--------|
+| =bat file.lua= | View file with syntax highlighting and automatic paging |
+| =bat -p file.lua= | Plain output (no line numbers or grid—ideal for copying) |
+| =bat -A file.txt= | Show non-printable characters (tabs, spaces, line endings) |
+| =bat -r 10:40 file.lua= | Print only lines 10 through 40 |
+| =batdiff= | (From =bat-extras=) View =git diff= with side-by-side syntax highlighting |
+
+* 5. =dust= — Disk Usage Analyzer
+Instant visual tree + bar chart showing what is eating disk space.
+
+| Command | Action |
+|---------+--------|
+| =dust= | Show largest folders/files in current directory |
+| =dust -d 2= | Limit directory tree depth to 2 levels |
+| =dust -n 20= | Show top 20 largest entries |
+| =dust -r= | Reverse order (largest items at the top) |
+| =dust -b= | Hide percentage bars for a cleaner text-only tree |
+| =dust /var /home= | Compare disk usage across specific paths |
+
+* 6. =btop= — System Monitor
+Config lives in =~/.config/btop/btop.conf=. Press =Esc= -> =Options= -> set Theme to =TTY= to match your terminal.
+
+| Key | Action |
+|-----+--------|
+| =Esc= / =m= | Open main menu (Themes, Options, Help) |
+| =1= / =2= / =3= / =4= | Toggle CPU, Memory, Network, and Process panels on/off |
+| =f= | Filter processes by name (type to filter, =Enter= to lock, =c= to clear) |
+| =e= | Toggle process tree view (shows parent/child processes) |
+| =Left= / =Right= | Cycle process sort column (CPU%, Mem%, PID, Command) |
+| =t= / =k= | Terminate (=SIGTERM=) / Kill (=SIGKILL=) selected process |
+| =q= | Quit immediately |

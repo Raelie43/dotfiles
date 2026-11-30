@@ -1,0 +1,44 @@
+#+TITLE: aerc Cheatsheet
+#+STARTUP: showall
+
+* Navigation & Folders
+Since the sidebar is hidden (=sidebar-width = 0=), use commands or tab cycling to move around.
+
+| Key / Command | Action |
+|---------------+--------|
+| =j= / =k= | Move down / up in message list |
+| =g= / =G= | Jump to top / bottom of list |
+| =Ctrl+d= / =Ctrl+u= | Scroll half-page down / up |
+| =Enter= | Open selected message |
+| =q= | Close message view / return to list |
+| =J= / =K= | Next / previous message (inside viewer) |
+| =Ctrl+p= / =Ctrl+n= | Previous / next tab |
+| =:cf <folder>= | Change folder (supports Tab completion) |
+| =:cf -= | Switch back to previous folder |
+| =/= / =\= | Search folder / filter messages |
+| =n= / =N= | Next / previous search match |
+
+* Reading & Replying
+| Key / Command | Action |
+|---------------+--------|
+| =C= | Compose new message |
+| =rr= / =rq= | Reply / Reply with quote |
+| =Rr= / =Rq= | Reply-all / Reply-all with quote |
+| =f= | Forward message |
+| =Ctrl+k= / =Ctrl+j= | Cycle header fields (To, From, Subject) |
+| =y= | Send message (on review screen) |
+| =d= | Delete message |
+| =A= | Archive message |
+| =v= | Mark / unmark message |
+| =Ctrl+n= / =Ctrl+p= | Cycle MIME parts (HTML / plaintext / attachments) |
+| =:save <path>= | Save attachment |
+
+* Embedded Terminal & Documentation
+| Key / Command | Action |
+|---------------+--------|
+| =$= / =!= | Run shell command in new tab |
+| =|= | Pipe current email into a shell command |
+| =:reload= | Reload =aerc.conf= and =darkpaper= styleset |
+| =:help= | Open general help |
+| =:help binds= | View all default keybindings (=man aerc-binds=) |
+| =:help config= | View configuration reference (=man aerc-config=) |

@@ -1,0 +1,78 @@
+#+TITLE: GPG & SSH Practical Refresher
+#+STARTUP: showall
+
+* SSH Keys: Git & Homelab Setup
+
+** 1. Generate a Modern Ed25519 Key
+#+begin_src sh
+ssh-keygen -t ed25519 -C "machine-or-purpose-label"
+#+end_src
+- Saves private key to =~/.ssh/id_ed25519= (keep secret, =chmod 600=) and public key to =~/.ssh/id_ed25519.pub= (safe to share).
+
+** 2. Homelab Server Provisioning
+Copy your public key to a new homelab node so password logins can be disabled:
+#+begin_src sh
+ssh-copy-id -i ~/.ssh/id_ed25519.pub user@192.168.1.50
+#+end_src
+*(On Windows/pwsh without =ssh-copy-id=:)*
+#+begin_src powershell
+Get-Content ~/.ssh/id_ed25519.pub | ssh user@192.168.1.50 "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+#+end_src
+
+** 3. Clean Host Aliases (=~/.ssh/config=)
+Avoid typing IPs, ports, and key paths every time:
+#+begin_src ssh-config
+Host *
+    AddKeysToAgent yes
+    IdentitiesOnly yes
+
+Host git-forge
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/id_ed25519_git
+
+Host nas
+    HostName 192.168.1.50
+    User admin
+    Port 2222
+    IdentityFile ~/.ssh/id_ed25519_homelab
+#+end_src
+- Connect simply with =ssh nas= or clone with =git clone git@git-forge:user/repo.git=.
+
+* GPG: File-Based Secrets & Git Signing
+
+** 1. Generate a Key & Check Key IDs
+#+begin_src sh
+gpg --full-generate-key          # Choose ECC (sign and encrypt) -> Curve 25519
+gpg --list-secret-keys --keyid-format=long
+#+end_src
+- The long Key ID is the 16-character hex string after =ed25519/= on the =sec= line.
+
+** 2. File-Based Secrets for IRC / Scripts (No Password Manager Needed)
+Encrypt a flat file containing an IRC NickServ password, SASL token, or API key:
+#+begin_src sh
+# Encrypt a file to yourself (creates secret.txt.gpg)
+gpg --encrypt --recipient "YOUR_KEY_ID" ~/.config/weechat/irc-pass.txt
+shred -u ~/.config/weechat/irc-pass.txt   # Remove plaintext file securely
+
+# Decrypt silently to stdout inside a config or script
+gpg --quiet --batch --decrypt ~/.config/weechat/irc-pass.txt.gpg
+#+end_src
+- *WeeChat Tip:* Use WeeChat's =sec.conf= (=/secure passphrase <master>= and =/secure set libera_pass <pw>=) or evaluate =${sec.data.libera_pass}= in server configs.
+- *Profanity Tip:* Use =/account set <name> eval_password "gpg --quiet --batch --decrypt ~/.config/profanity/pass.gpg"= so your password never sits in plaintext.
+
+** 3. Export & Backup Keys Offline
+#+begin_src sh
+# Export public key (to share or upload to Git forge)
+gpg --armor --export YOUR_KEY_ID > public-key.asc
+
+# Backup private key + revocation cert (store on offline USB only)
+gpg --armor --export-secret-keys YOUR_KEY_ID > private-key-backup.asc
+#+end_src
+
+** 4. Sign Git Commits & Tags with GPG
+#+begin_src sh
+git config --global user.signingkey YOUR_KEY_ID
+git config --global commit.gpgsign true
+git config --global tag.gpgSign true
+#+end_src

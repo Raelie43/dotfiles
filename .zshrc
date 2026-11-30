@@ -18,6 +18,7 @@ export EDITOR="nvim"
 export VISUAL="nvim"
 export MANPAGER="nvim +Man!"
 export WWW_HOME="https://lite.duckduckgo.com/lite/"
+export BAT_THEME="ansi"
 
 # Tool-specific defaults
 export FZF_DEFAULT_COMMAND="fd --type f --strip-cwd-prefix --hidden --follow --exclude .git"

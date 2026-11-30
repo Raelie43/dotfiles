@@ -1,0 +1,5 @@
+[mgr]
+ratio = [0, 1, 1]      # Hides parent directory pane; shows only current list + preview
+sort_by = "natural"
+show_hidden = false
+linemode = "none"      # Hides file sizes/dates in the list for pure filenames

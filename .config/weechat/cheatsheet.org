@@ -1,0 +1,41 @@
+#+TITLE: WeeChat Cheatsheet
+#+STARTUP: showall
+
+* Buffer & Window Navigation
+Since =buflist= and =nicklist= are hidden, navigate buffers directly by number or partial name.
+
+| Key / Command | Action |
+|---------------+--------|
+| =Alt+Left= / =Alt+Right= | Previous / next buffer |
+| =Alt+1= .. =Alt+0= | Jump to buffer 1..10 |
+| =Alt+j= + =<2 digits>= | Jump to buffer 11..99 (e.g., =Alt+j 14=) |
+| =Alt+a= | Jump to next buffer with activity / highlight |
+| =Alt+<== | Jump back to previous buffer |
+| =/buffer <name>= | Jump to buffer by partial name |
+| =/buffer close= | Close current buffer |
+| =PageUp= / =PageDown= | Scroll chat history up / down |
+| =Alt+Home= / =Alt+End= | Jump to top / bottom of buffer |
+| =Alt+n= | Scroll to next highlight |
+
+* IRC / Chat Essentials
+| Command | Action |
+|---------+--------|
+| =/connect <server>= | Connect to configured server |
+| =/join #channel= | Join a channel |
+| =/part [reason]= | Leave current channel |
+| =/query <nick> [msg]= | Open private message buffer |
+| =/me <action>= | Send an action message |
+| =/topic [new_topic]= | View or set channel topic |
+| =/names= | Print channel member list inline (replaces nicklist bar) |
+| =/whois <nick>= | Inspect user info |
+| =/away [reason]= | Set or clear away status |
+
+* Minimalist Bar Toggles & Documentation
+| Command | Action |
+|---------+--------|
+| =/bar toggle buflist= | Temporarily show/hide left buffer list |
+| =/bar toggle nicklist= | Temporarily show/hide right user list |
+| =/save= | Save all layout and color settings to disk |
+| =/help= | List all WeeChat commands |
+| =/help <command>= | Show syntax and options for a command |
+| =/set <option>*= | Search configuration options (e.g., =/set *color*=) |

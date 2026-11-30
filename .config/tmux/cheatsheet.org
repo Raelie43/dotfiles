@@ -1,0 +1,42 @@
+#+TITLE: tmux / psmux Cheatsheet
+#+STARTUP: showall
+
+* Sessions (Detaching & Switching)
+| Key / Command | Action |
+|---------------+--------|
+| =tmux new -s <name>= | Start a named session |
+| =tmux attach -t <name>= | Reattach to named session |
+| =tmux ls= | List active sessions |
+| =Prefix d= | Detach from current session |
+| =Prefix s= | Interactive session/window tree switcher |
+| =Prefix (= / =Prefix )= | Cycle previous / next session |
+| =Prefix $= | Rename current session |
+
+* Windows & Panes
+With the status bar hidden (=set -g status off=), use =Prefix b= to peek at window numbers or =Prefix w= for the interactive tree.
+
+| Key | Action |
+|-----+--------|
+| =Prefix b= | Toggle status bar visibility (custom darkpaper bind) |
+| =Prefix c= | Create new window |
+| =Prefix ,= | Rename current window |
+| =Prefix n= / =Prefix p= | Next / previous window |
+| =Prefix 0= .. =Prefix 9= | Jump to window by number |
+| =Prefix w= | Interactive window & pane preview tree |
+| =Prefix &= | Kill current window |
+| =Prefix %= | Split pane vertically (left/right) |
+| =Prefix "= | Split pane horizontally (top/bottom) |
+| =Prefix o= / =Prefix q= | Cycle panes / flash pane numbers |
+| =Prefix z= | Zoom / unzoom active pane fullscreen |
+| =Prefix x= | Kill active pane |
+| =Prefix {= / =Prefix }= | Swap pane left / right |
+
+* Copy Mode & Documentation
+| Key / Command | Action |
+|---------------+--------|
+| =Prefix [= | Enter copy/scrollback mode (=q= or =Esc= to exit) |
+| =Space= / =Enter= | Start selection / copy selection (in vi copy mode) |
+| =Prefix ]= | Paste most recent buffer |
+| =Prefix := | Open tmux command prompt |
+| =Prefix ?= | List all active keybindings |
+| =man tmux= | Full manual (=man psmux= or =psmux --help= on Windows) |
