@@ -1,14 +1,14 @@
 [general]
 import = [
-	"~/Appdata/Roaming/alacritty/zhixu.toml",
-	"~/.config/alacritty/zhixu.toml",
+	"~/Appdata/Roaming/alacritty/marathon.toml",
+	"~/.config/alacritty/marathon.toml",
 	"~/Appdata/Roaming/alacritty/windows.toml",
 	"~/.config/alacritty/linux.toml",
 ]
 
 [font]
-size = 18
-normal = { family = "IosevkaTerm NF"}
+size = 14
+normal = { family = "JetBrainsMono Nerd Font"}
 
 
 
