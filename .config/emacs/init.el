@@ -360,4 +360,10 @@
     "SPC u" "+UI"
     "SPC x" "+Errors"))
 
+
+;; Load optional user apps/extras if present
+(let ((post-init (expand-file-name "post-init.el" user-emacs-directory)))
+  (when (file-exists-p post-init)
+    (load post-init nil 'nomessage)))
+
 ;;; init.el ends here
