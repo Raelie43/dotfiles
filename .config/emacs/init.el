@@ -290,6 +290,7 @@
 (require 'package)
 (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
 (package-initialize)
+(package-refresh-contents)
 
 (use-package evil
   :ensure t
@@ -351,14 +352,14 @@
 
   ;; Which-key group labels
   (which-key-add-key-based-replacements
-    "SPC b" "+Buffers"
-    "SPC c" "+Compile"
-    "SPC f" "+Find"
-    "SPC o" "+Org"
-    "SPC s" "+Spell"
-    "SPC t" "+Terminal"
-    "SPC u" "+UI"
-    "SPC x" "+Errors"))
+    "SPC b" "Buffers"
+    "SPC c" "Compile"
+    "SPC f" "Find"
+    "SPC o" "Org"
+    "SPC s" "Spell"
+    "SPC t" "Terminal"
+    "SPC u" "UI"
+    "SPC x" "Errors"))
 
 
 ;; Load optional user apps/extras if present

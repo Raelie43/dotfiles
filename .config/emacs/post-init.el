@@ -59,6 +59,6 @@
     (kbd "<leader>ae") #'elfeed)
 
   (which-key-add-key-based-replacements
-    "SPC a" "+Apps"))
+    "SPC a" "Apps"))
 
 ;;; post-init.el ends here
