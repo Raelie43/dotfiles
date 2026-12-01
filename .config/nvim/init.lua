@@ -37,26 +37,8 @@ end
 
 vim.cmd.colorscheme("marathon")
 
--- Apply Marathon high-contrast highlights for mini.statusline & borders
-local function apply_marathon_ui()
-	local hl = vim.api.nvim_set_hl
-	hl(0, "MiniStatuslineModeNormal", { fg = "#101214", bg = "#C8FF00", bold = true }) -- Volt
-	hl(0, "MiniStatuslineModeInsert", { fg = "#101214", bg = "#00E5FF", bold = true }) -- Cyber Cyan
-	hl(0, "MiniStatuslineModeVisual", { fg = "#101214", bg = "#FFD600", bold = true }) -- Hazard Amber
-	hl(0, "MiniStatuslineModeReplace", { fg = "#FFFFFF", bg = "#FF3B1D", bold = true }) -- Signal Red
-	hl(0, "MiniStatuslineModeCommand", { fg = "#101214", bg = "#EAECEF", bold = true }) -- Chalk
-	hl(0, "MiniStatuslineModeOther", { fg = "#101214", bg = "#EAECEF", bold = true })
-	hl(0, "MiniStatuslineDevinfo", { fg = "#EAECEF", bg = "#22272E", bold = true })
-	hl(0, "MiniStatuslineFilename", { fg = "#101214", bg = "#EAECEF", bold = true }) -- Bright Chalk bar
-	hl(0, "MiniStatuslineFileinfo", { fg = "#EAECEF", bg = "#181B20" })
-	hl(0, "MiniStatuslineInactive", { fg = "#6E7681", bg = "#181B20" })
-end
-
-apply_marathon_ui()
-vim.api.nvim_create_autocmd("ColorScheme", {
-	pattern = "marathon",
-	callback = apply_marathon_ui,
-})
+-- Heavy brutalist tactical frame usable across floats
+local marathon_border = { "┏", "━", "┓", "┃", "┛", "━", "┗", "┃" }
 
 -- Space as leader key
 vim.g.mapleader = vim.keycode("<Space>")
@@ -127,7 +109,9 @@ require("mini.icons").setup({ style = "ascii" })
 require("mini.jump").setup()
 require("mini.notify").setup({
 	lsp_progress = { enable = false },
-	config = { border = "single" },
+	window = {
+		config = { border = marathon_border },
+	},
 })
 require("mini.pairs").setup()
 require("mini.snippets").setup({})
@@ -171,11 +155,38 @@ require("orgmode").setup({
 	org_default_notes_file = "~/orgfiles/refile.org",
 })
 require("toggleterm").setup({
+	highlights = {
+		NormalFloat = { link = "MarathonTermNormal" },
+		FloatBorder = { link = "MarathonTermBorder" },
+	},
 	float_opts = {
-		border = "single",
+		border = marathon_border,
+		title_pos = "left",
 	},
 })
-require("trouble").setup()
+require("trouble").setup({
+	focus = true,
+	icons = {
+		indent = {
+			top = "│ ",
+			middle = "├╴",
+			last = "└╴",
+			fold_open = "▾ ",
+			fold_closed = "▸ ",
+			ws = "  ",
+		},
+		folder_closed = "▸ ",
+		folder_open = "▾ ",
+	},
+	win = {
+		type = "split",
+		position = "bottom",
+		size = 0.25,
+		wo = {
+			winbar = "%#MarathonBadgeCyan# // DIAGNOSTICS %#MarathonBarFill#%=%#Comment# [CR] JUMP  [q] CLOSE ",
+		},
+	},
+})
 require("zen-mode").setup({
 	window = {
 		backdrop = 1,
@@ -189,10 +200,14 @@ require("zen-mode").setup({
 local miniclue = require("mini.clue")
 miniclue.setup({
 	window = {
-		delay = 400,
-		config = { border = "single" },
+		delay = 300,
+		config = {
+			width = "auto",
+			border = marathon_border,
+		},
 	},
 	triggers = {
+		-- keep your existing triggers
 		{ mode = { "n", "x" }, keys = "<Leader>" },
 		{ mode = "n", keys = "[" },
 		{ mode = "n", keys = "]" },
@@ -206,12 +221,12 @@ miniclue.setup({
 		{ mode = { "n", "x" }, keys = "z" },
 	},
 	clues = {
-		{ mode = "n", keys = "<Leader>b", desc = "+Buffers" },
-		{ mode = "n", keys = "<Leader>f", desc = "+Find" },
-		{ mode = "n", keys = "<Leader>o", desc = "+Org" },
-		{ mode = "n", keys = "<Leader>u", desc = "+Ui" },
-		{ mode = "n", keys = "<Leader>t", desc = "+Terminal" },
-		{ mode = "n", keys = "<Leader>x", desc = "+Trouble" },
+		{ mode = "n", keys = "<Leader>b", desc = "// BUFFERS" },
+		{ mode = "n", keys = "<Leader>f", desc = "// FIND" },
+		{ mode = "n", keys = "<Leader>o", desc = "// ORG" },
+		{ mode = "n", keys = "<Leader>u", desc = "// UI" },
+		{ mode = "n", keys = "<Leader>t", desc = "// TERMINAL" },
+		{ mode = "n", keys = "<Leader>x", desc = "// TROUBLE" },
 		miniclue.gen_clues.square_brackets(),
 		miniclue.gen_clues.builtin_completion(),
 		miniclue.gen_clues.g(),
@@ -313,28 +328,44 @@ vim.keymap.set("n", "-", "<CMD>Oil<CR>", { desc = "Open parent directory" })
 local FzfLua = require("fzf-lua")
 FzfLua.setup({
 	winopts = {
-		border = "single",
-		preview = { border = "single", title = false },
+		height = 0.80,
+		width = 0.85,
+		border = marathon_border,
+		title_pos = "left",
+		backdrop = 75,
+		preview = {
+			border = marathon_border,
+			title = true,
+			title_pos = "left",
+			scrollbar = false,
+			layout = "horizontal",
+			horizontal = "right:52%",
+		},
 	},
 	fzf_opts = {
 		["--no-scrollbar"] = "",
-		["--info"] = "hidden",
+		["--layout"] = "reverse",
+		["--info"] = "inline-right",
+		["--prompt"] = "SYS// ",
 		["--pointer"] = "▸",
 		["--marker"] = "█",
+		["--separator"] = "━",
 	},
 	fzf_colors = {
-		["fg"] = "#EAECEF",
-		["bg"] = "#101214",
-		["hl"] = "#00E5FF",
-		["fg+"] = "#101214",
-		["bg+"] = "#C8FF00", -- Bright Volt selection bar
-		["hl+"] = "#101214",
-		["info"] = "#6E7681",
-		["prompt"] = "#C8FF00",
-		["pointer"] = "#101214",
-		["marker"] = "#FF3B1D",
-		["border"] = "#30363D",
-		["header"] = "#00E5FF",
+		["fg"] = { "fg", "FzfLuaNormal" },
+		["bg"] = { "bg", "FzfLuaNormal" },
+		["gutter"] = { "bg", "FzfLuaNormal" },
+		["hl"] = { "fg", "DiagnosticInfo" },
+		["fg+"] = { "fg", "PmenuSel" },
+		["bg+"] = { "bg", "PmenuSel" },
+		["hl+"] = { "fg", "PmenuSel" },
+		["info"] = { "fg", "Comment" },
+		["prompt"] = { "fg", "DiagnosticHint" },
+		["pointer"] = { "fg", "PmenuSel" },
+		["marker"] = { "fg", "DiagnosticError" },
+		["separator"] = { "fg", "WinSeparator" },
+		["border"] = { "fg", "WinSeparator" },
+		["header"] = { "fg", "DiagnosticInfo" },
 	},
 })
 vim.keymap.set("n", "<leader>fb", FzfLua.buffers, { desc = "Buffers" })
