@@ -20,11 +20,22 @@ export MANPAGER="nvim +Man!"
 export WWW_HOME="https://lite.duckduckgo.com/lite/"
 export BAT_THEME="ansi"
 
-# Tool-specific defaults
+# ==============================================================================
+# 1. FZF HUD THEME (#101214 + Blue/Green/Peach)
+# ==============================================================================
 export FZF_DEFAULT_COMMAND="fd --type f --strip-cwd-prefix --hidden --follow --exclude .git"
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 export FZF_ALT_C_COMMAND="fd --type d --strip-cwd-prefix --hidden --follow --exclude .git"
-export FZF_DEFAULT_OPTS="--height 40% --layout=reverse --border=none"
+export FZF_DEFAULT_OPTS="\
+  --height=45% \
+  --layout=reverse \
+  --border=sharp \
+  --info=inline \
+  --color=bg:#101214,bg+:#1e2028,fg:#cdd6f4,fg+:#cdd6f4 \
+  --color=hl:#89b4fa,hl+:#fab387,border:#89b4fa,prompt:#a6e3a1 \
+  --color=pointer:#fab387,marker:#a6e3a1,info:#6c7086,spinner:#89b4fa"
+
+
 
 # ==============================================================================
 # Shell Options & History
@@ -101,25 +112,30 @@ function set_win_title() {
 }
 precmd_functions+=(set_win_title)
 
-# --- MARATHON SCI-FI PROMPT ---
-setopt PROMPT_SUBST
-autoload -Uz vcs_info
 
-# Format git branch block (Cyber Cyan bg, Dark Ink fg)
+# ==============================================================================
+# 2. ZERO-CHROME FUTURISTIC HUD PROMPT (NATIVE VCS_INFO)
+# ==============================================================================
+autoload -Uz vcs_info
+setopt PROMPT_SUBST
+
 zstyle ':vcs_info:*' enable git
-zstyle ':vcs_info:git:*' formats ' %K{#00E5FF}%F{#101214}%B %b %%b%f%k'
-zstyle ':vcs_info:git:*' actionformats ' %K{#FF3B1D}%F{#FFFFFF}%B %b|%a %%b%f%k'
+zstyle ':vcs_info:git:*' formats ' %F{#6c7086}│%f %F{#fab387}%b%f'
+zstyle ':vcs_info:git:*' actionformats ' %F{#6c7086}│%f %F{#fab387}%b%f %F{#f38ba8}(%a)%f'
 
 precmd() {
   vcs_info
 }
 
-# Status block: Volt on success, Signal Red on error
-MARATHON_STATUS="%(?.%K{#C8FF00}%F{#101214}%B OK %b%f%k.%K{#FF3B1D}%F{#FFFFFF}%B ERR %b%f%k)"
+# Blue path | optional Peach git branch | Green › (Red › on error)
+PROMPT=$'\n%F{#89b4fa}%~%f${vcs_info_msg_0_} %(?.%F{#a6e3a1}.%F{#f38ba8})›%f '
 
-# Directory block: Bright Chalk bg, Dark Ink fg (truncated to last 3 dirs)
-MARATHON_DIR="%K{#EAECEF}%F{#101214}%B %3~ %b%f%k"
 
-# Main Prompt & Right Telemetry Clock
-PROMPT="${MARATHON_STATUS} ${MARATHON_DIR}\${vcs_info_msg_0_} %F{#C8FF00}▸%f "
-RPROMPT="%F{#6E7681}[ %T ]%f"
+# ==============================================================================
+# 3. QUIET COMPLETION & PLUGIN ACCENTS (OPTIONAL)
+# ==============================================================================
+zstyle ':completion:*' menu select
+zstyle ':completion:*' list-colors 'ma=48;2;30;32;40;38;2;166;227;161'
+
+# If using zsh-autosuggestions, mute predictions to match PSReadLine
+export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#6c7086"

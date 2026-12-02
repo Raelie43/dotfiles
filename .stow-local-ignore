@@ -1,0 +1,22 @@
+# Git & repo metadata (required—this file overrides Stow's defaults)
+\.git
+\.gitignore
+\.gitattributes
+\.gitmodules
+^/README.*
+^/LICENSE.*
+
+# Editor backups, lockfiles & OS junk
+.+~
+\#.*\#
+\.#.*
+.*\.swp
+\.DS_Store
+
+# Windows-only files
+^/Microsoft\.PowerShell_profile\.ps1$
+^/\.config/alacritty/windows\.toml$
+
+# Secret templates (keeps real local credentials out of Git)
+^/\.config/emacs/\.authinfo$
+^/\.config/emacs/secrets\.el$
