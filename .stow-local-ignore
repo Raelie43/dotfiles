@@ -6,6 +6,7 @@
 ^/README.*
 ^/LICENSE.*
 
+
 # Editor backups, lockfiles & OS junk
 .+~
 \#.*\#
@@ -20,3 +21,5 @@
 # Secret templates (keeps real local credentials out of Git)
 ^/\.config/emacs/\.authinfo$
 ^/\.config/emacs/secrets\.el$
+
+\doc
