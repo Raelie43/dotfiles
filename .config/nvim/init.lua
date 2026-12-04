@@ -1,6 +1,11 @@
-vim.g.mapleader = " "
-vim.g.maplocalleader = " "
+vim.loader.enable()
 
+
+-- Space as leader key
+vim.g.mapleader = vim.keycode("<Space>")
+vim.g.maplocalleader = ","
+
+-- Core options
 vim.o.number = true
 vim.o.relativenumber = true
 vim.o.signcolumn = "no"
@@ -8,6 +13,7 @@ vim.o.ruler = false
 vim.o.fillchars = { eob = " ", vert = "│" }
 vim.o.termguicolors = true
 vim.o.winborder = "single"
+vim.o.signcolumn = "no"
 vim.o.undofile = true
 vim.o.ignorecase = true
 vim.o.smartcase = true
@@ -16,6 +22,14 @@ vim.o.clipboard = "unnamedplus"
 vim.o.tabstop = 4
 vim.o.shiftwidth = 4
 vim.o.expandtab = true
+vim.o.splitright = true
+
+-- Disable NetRW (Oil replaces it)
+vim.g.loaded_netrw = 1
+vim.g.loaded_netrwPlugin = 1
+
+-- Split right when browsing man pages with K
+vim.cmd("autocmd FileType man wincmd L")
 
 vim.pack.add({
 	{ src = "https://github.com/nvim-mini/mini.nvim" },
@@ -33,7 +47,7 @@ vim.cmd.colorscheme("marathon")
 -- Mini.nvim QOL plugins
 require('mini.icons').setup({style = 'glyph'})
 require('mini.surround').setup({})
-require('mini.notify').setup({lsp_progress = { enable = false})
+require('mini.notify').setup({lsp_progress = { enable = false}})
 require('mini.bufremove').setup({})
 require('mini.statusline').setup({})
 require('mini.extra').setup({})
@@ -41,12 +55,60 @@ require('mini.completion').setup({})
 require('mini.pairs').setup({})
 require('mini.ai').setup({})
 
+-- Mini.clue
+local miniclue = require("mini.clue")
+miniclue.setup({
+	window = {
+		delay = 0,
+	},
+	triggers = {
+		-- Leader triggers
+		{ mode = { "n", "x" }, keys = "<Leader>" },
+		-- `[` and `]` keys
+		{ mode = "n", keys = "[" },
+		{ mode = "n", keys = "]" },
+		-- Built-in completion
+		{ mode = "i", keys = "<C-x>" },
+		-- `g` key
+		{ mode = { "n", "x" }, keys = "g" },
+		-- Marks
+		{ mode = { "n", "x" }, keys = "'" },
+		{ mode = { "n", "x" }, keys = "`" },
+		-- Registers
+		{ mode = { "n", "x" }, keys = '"' },
+		{ mode = { "i", "c" }, keys = "<C-r>" },
+		-- Window commands
+		{ mode = "n", keys = "<C-w>" },
+		-- `z` key
+		{ mode = { "n", "x" }, keys = "z" },
+	},
+
+	clues = {
+		-- Enhance this by adding descriptions for <Leader> mapping groups
+		{ mode = "n", keys = "<Leader>b", desc = "+Buffers" },
+		{ mode = "n", keys = "<Leader>c", desc = "+Compile" },
+		{ mode = "n", keys = "<Leader>f", desc = "+Find" },
+		{ mode = "n", keys = "<Leader>g", desc = "+Git" },
+		{ mode = "n", keys = "<Leader>o", desc = "+Org" },
+		{ mode = "n", keys = "<Leader>u", desc = "+Ui" },
+		miniclue.gen_clues.square_brackets(),
+		miniclue.gen_clues.builtin_completion(),
+		miniclue.gen_clues.g(),
+		miniclue.gen_clues.marks(),
+		miniclue.gen_clues.registers(),
+		miniclue.gen_clues.windows(),
+		miniclue.gen_clues.z(),
+	},
+})
+
+
+
 -- Floating Picker
 require("mini.pick").setup({
 	window = {
 		config = function()
-			local height = math.floor(0.45 * vim.o.lines)
-			local width = math.floor(0.60 * vim.o.columns)
+			local height = math.floor(0.55 * vim.o.lines)
+			local width = math.floor(0.70 * vim.o.columns)
 			return {
 				anchor = "NW",
 				height = height,
@@ -64,7 +126,7 @@ require("oil").setup({
 	default_file_explorer = true,
 	columns = {},
 	view_options = { show_hidden = true },
-	float = { padding = 4, max_width = 80, max_height = 24, border = "single" },
+	float = { padding = 4, max_width = 90, max_height = 34, border = "single" },
 	keymaps = { ["q"] = "actions.close" },
 })
 
@@ -73,7 +135,7 @@ require("neogit").setup({
 	kind = "floating",
 	disable_hint = true,
 	graph_style = "unicode",
-	floating = { relative = "editor", width = 0.8, height = 0.75, border = "single" },
+	floating = { relative = "editor", width = 0.9, height = 0.85, border = "single" },
 })
 
 -- Orgmode (matches ~/orgfiles/)
@@ -123,7 +185,7 @@ require('conform').setup({
     },
     format_on_save = {
         timeout_ms = 500,
-    }
+    },
     formatters = {
         indent = {
             append_args = {"-linux"},
