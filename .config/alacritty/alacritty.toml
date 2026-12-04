@@ -1,7 +1,9 @@
 [general]
 import = [
 	"~/Appdata/Roaming/alacritty/windows.toml",
+	"~/Appdata/Roaming/alacritty/marathon.toml",
 	"~/.config/alacritty/linux.toml",
+	"~/.config/alacritty/marathon.toml",
 ]
 
 [font]
@@ -16,59 +18,3 @@ decorations = "None" # Pure zero-chrome; change to "Full" if you want OS titleba
 [cursor]
 style = { shape = "Block", blinking = "Off" }
 vi_mode_style = { shape = "Beam", blinking = "Off" }
-
-[colors.primary]
-background = "#101214"
-foreground = "#cdd6f4"
-dim_foreground = "#6c7086"
-bright_foreground = "#cdd6f4"
-
-[colors.cursor]
-text = "#101214"
-cursor = "#fab387" # Peach cursor
-
-[colors.vi_mode_cursor]
-text = "#101214"
-cursor = "#89b4fa" # Blue cursor in Vi mode
-
-[colors.selection]
-text = "#cdd6f4"
-background = "#1e2028"
-
-[colors.search.matches]
-foreground = "#101214"
-background = "#89b4fa"
-
-[colors.search.focused_match]
-foreground = "#101214"
-background = "#fab387"
-
-[colors.hints.start]
-foreground = "#101214"
-background = "#fab387"
-
-[colors.hints.end]
-foreground = "#101214"
-background = "#a6e3a1"
-
-[colors.normal]
-black   = "#1e2028"
-red     = "#f38ba8"
-green   = "#a6e3a1"
-yellow  = "#fab387" # Peach accent
-blue    = "#89b4fa"
-magenta = "#cba6f7"
-cyan    = "#94e2d5"
-white   = "#bac2de"
-
-[colors.bright]
-black   = "#6c7086"
-red     = "#f38ba8"
-green   = "#a6e3a1"
-yellow  = "#fab387"
-blue    = "#89b4fa"
-magenta = "#cba6f7"
-cyan    = "#94e2d5"
-white   = "#cdd6f4"
-
-

@@ -1,14 +1,8 @@
--- init.lua --- Streamlined Neovim 0.12+ (Code/Compile + Org)
-
--- ========================================================================== --
--- ==                           CORE OPTIONS                               == --
--- ========================================================================== --
-
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
-vim.o.number = false
-vim.o.relativenumber = false
+vim.o.number = true
+vim.o.relativenumber = true
 vim.o.signcolumn = "no"
 vim.o.ruler = false
 vim.o.fillchars = { eob = " ", vert = "│" }
@@ -23,41 +17,29 @@ vim.o.tabstop = 4
 vim.o.shiftwidth = 4
 vim.o.expandtab = true
 
--- ========================================================================== --
--- ==                             PLUGINS                                  == --
--- ========================================================================== --
-
 vim.pack.add({
-	{ src = "https://github.com/catppuccin/nvim", name = "catppuccin" },
-	{ src = "https://github.com/nvim-mini/mini.pick" },
+	{ src = "https://github.com/nvim-mini/mini.nvim" },
+	{ src = "https://github.com/stevearc/conform.nvim" },
 	{ src = "https://github.com/stevearc/oil.nvim" },
 	{ src = "https://github.com/nvim-lua/plenary.nvim" }, -- Required by neogit
 	{ src = "https://github.com/NeogitOrg/neogit" },
 	{ src = "https://github.com/nvim-orgmode/orgmode" },
+    { src = 'https://github.com/nvim-treesitter/nvim-treesitter', version = 'main'},
 })
 
--- Theme (Marathon dark base)
-require("catppuccin").setup({
-	flavour = "mocha",
-	color_overrides = {
-		mocha = {
-			base = "#101214",
-			mantle = "#0B0D0F",
-			crust = "#08090B",
-		},
-	},
-	custom_highlights = function(c)
-		return {
-			NormalFloat = { bg = c.base },
-			FloatBorder = { fg = c.blue, bg = c.base },
-			FloatTitle = { fg = c.peach, bg = c.base, bold = true },
-			WinSeparator = { fg = "#22262E", bg = "NONE" },
-			StatusLine = { fg = "#3A3F4B", bg = "NONE" },
-			StatusLineNC = { fg = "#1E222A", bg = "NONE" },
-		}
-	end,
-})
-vim.cmd.colorscheme("catppuccin")
+-- Theme lives in colors/marathon.lua
+vim.cmd.colorscheme("marathon")
+
+-- Mini.nvim QOL plugins
+require('mini.icons').setup({style = 'glyph'})
+require('mini.surround').setup({})
+require('mini.notify').setup({lsp_progress = { enable = false})
+require('mini.bufremove').setup({})
+require('mini.statusline').setup({})
+require('mini.extra').setup({})
+require('mini.completion').setup({})
+require('mini.pairs').setup({})
+require('mini.ai').setup({})
 
 -- Floating Picker
 require("mini.pick").setup({
@@ -106,9 +88,6 @@ require("orgmode").setup({
 	},
 })
 
--- ========================================================================== --
--- ==                  COMPILE -> CHECK -> EDIT -> REPEAT                  == --
--- ========================================================================== --
 
 -- Per-language build commands for :make
 local compile_group = vim.api.nvim_create_augroup("CompileCommands", { clear = true })
@@ -134,10 +113,45 @@ vim.api.nvim_create_autocmd("QuickFixCmdPost", {
 	command = "cwindow",
 })
 
--- ========================================================================== --
--- ==                             KEYMAPS                                  == --
--- ========================================================================== --
+-- Formatters setup
+require('conform').setup({
+    formatters_by_ft = {
+        lua = {"stylua"},
+        rust = {"rustfmt"},
+        c = {"indent"},
+        zig = {"zigfmt"},
+    },
+    format_on_save = {
+        timeout_ms = 500,
+    }
+    formatters = {
+        indent = {
+            append_args = {"-linux"},
+        },
+    },
+})
 
+
+
+-- Treesitter setup
+-- Try to update all parsers after a plugin update
+vim.api.nvim_create_autocmd('PackChanged', {
+  pattern = 'nvim-treesitter',
+  desc = 'Update treesitter parsers',
+  command = 'TSUpdate'
+})
+
+-- NOTE: treesitter features **must** be enabled manually
+-- https://github.com/nvim-treesitter/nvim-treesitter#supported-features
+vim.api.nvim_create_autocmd('FileType', {
+  pattern = {'lua', 'vim', 'help', 'c', 'cpp', 'fish', 'powershell'},
+  callback = function()
+    -- Enable treesitter based syntax highlight
+    pcall(vim.treesitter.start)
+  end
+})
+
+-- Keymaps
 local map = vim.keymap.set
 
 -- File Explorer & Find
@@ -160,8 +174,7 @@ map("n", "[e", "<cmd>cprev<cr>", { desc = "Previous error" })
 
 -- Buffers & Utilities
 map("n", "<leader>bb", "<cmd>Pick buffers<cr>", { desc = "Switch buffer" })
-map("n", "<leader>bc", "<cmd>bdelete<cr>", { desc = "Close buffer" })
-map("n", "<leader>bC", "<cmd>bdelete!<cr>", { desc = "Force close buffer" })
+map('n', '<leader>bc', '<cmd>lua pcall(MiniBufremove.delete)<cr>', {desc = 'Close buffer'})
 map("n", "<leader>w", "<cmd>write<cr>", { desc = "Save buffer" })
 map("n", "<Esc>", "<cmd>nohlsearch<cr>", { desc = "Clear search highlight" })
 map("n", "<leader>un", function()
