@@ -1,0 +1,98 @@
+#+TITLE: Emacs Office Suite — Working Demo
+#+AUTHOR: Raelie
+#+STARTUP: overview
+#+TODO: TODO(t) NEXT(n) WAITING(w) | DONE(d) CANCELLED(c)
+
+* 1. Calendar & Tasks (Outlook Calendar + To-Do)
+:PROPERTIES:
+:CATEGORY: Office
+:END:
+
+Org-agenda reads *active* timestamps (<...>) from any file in `~/orgfiles/`.
+*Inactive* timestamps ([...]) are for logs only and never clutter your agenda.
+
+** TODO Review Q4 infrastructure budget
+DEADLINE: <2026-12-08 Tue>
+SCHEDULED: <2026-12-04 Fri>
+- `SCHEDULED` = when you plan to *start* working on it.
+- `DEADLINE`  = when it is *due* (agenda warns you 14 days in advance).
+
+** Team Sync / Standup
+<2026-12-07 Mon 10:00-10:30 +1w>
+- A plain active timestamp with `+1w` creates a weekly recurring calendar event.
+- Press `SPC o a` then `a` to see this in your weekly agenda grid.
+
+** DONE Set up Emacs Office workflow
+CLOSED: [2026-12-03 Thu 13:30]
+- Press `C-c C-t` on any heading to cycle TODO states.
+- Press `SPC a C` to open the built-in Calendar; press `c` in Agenda to jump
+  between Org Agenda and Calendar dates.
+
+* 2. Documents & Notes (Word + OneNote)
+
+Write normally using `*` headings, `-` lists, and *bold* / /italic/ markup.
+- *Export to Word/LibreOffice (.odt):* Press `SPC o e` (or `C-c C-e`), then `o o`.
+- *Export to PDF (via LaTeX):* Press `SPC o e`, then `l p`.
+- *Focus writing:* Press `SPC u z` to toggle your Zen margins and `SPC s s` for
+  Aspell (`en_GB`).
+
+* 3. Spreadsheets (Excel via Org Tables + Calc)
+
+Put your cursor on the `#+TBLFM:` line below and press `C-c C-c` to recalculate.
+Use `TAB` to jump cells and auto-align columns.
+
+| Item              | Category | Qty | Unit (£) | Total (£) |
+|-------------------+----------+-----+----------+-----------|
+| Fastmail Renewal  | Software |   1 |    45.00 |     45.00 |
+| Mullvad VPN       | Software |  12 |     4.30 |     51.60 |
+| Mechanical Keys   | Hardware |   1 |    32.50 |     32.50 |
+|-------------------+----------+-----+----------+-----------|
+| Total             |          |     |          |    129.10 |
+#+TBLFM: $5=$3*$4;%.2f::@>$5=vsum(@2..@-1);%.2f
+
+- *Traditional A1/B2 grid:* Run `SPC a s` (`M-x ses`) to open a standalone
+  spreadsheet buffer if you prefer Excel-style cell coordinates.
+
+* 4. Databases (Access via SQLite + Org Babel)
+
+Put your cursor inside the SQL block below and press `C-c C-c`. Emacs will
+create `~/orgfiles/office-demo.db`, run the query, and print the result as an
+Org table right underneath.
+
+#+begin_src sqlite :db ~/orgfiles/office-demo.db :colnames yes
+CREATE TABLE IF NOT EXISTS inventory (
+    id INTEGER PRIMARY KEY,
+    item TEXT NOT NULL,
+    location TEXT NOT NULL,
+    cost_gbp REAL
+);
+
+DELETE FROM inventory;
+INSERT INTO inventory (item, location, cost_gbp) VALUES
+    ('Steam Deck', 'Desk', 479.00),
+    ('PS5 Pro', 'Living Room', 699.99),
+    ('Keychron Board', 'Desk', 89.00);
+
+SELECT item, location, cost_gbp FROM inventory WHERE cost_gbp > 50 ORDER BY cost_gbp DESC;
+#+end_src
+
+- *Interactive DB browser:* After running the block above, press `SPC a d`
+  (`sqlite-mode-open-file`) and select `~/orgfiles/office-demo.db` to browse
+  tables and rows directly in Emacs.
+
+* 5. Presentations (PowerPoint via ox-beamer)
+:PROPERTIES:
+:EXPORT_FILE_NAME: ~/orgfiles/demo-slides.pdf
+:END:
+
+To export *only this subtree* as a PDF slide deck: put your cursor on this
+heading, press `SPC o e`, press `C-s` (subtree only), then `l P` (Beamer PDF).
+
+** Slide 1: Why Plain Text Wins
+- Version-controlled with Magit (`SPC g m`)
+- Zero proprietary lock-in
+- Tables, code, and notes live in one file
+
+** Slide 2: Next Steps
+- Press `SPC o c` from anywhere in Emacs to capture a task or meeting
+- Press `SPC o a` to review your week

@@ -1,6 +1,6 @@
 ;;; early-init.el --- Fast, flicker-free Marathon UI bootstrap -*- lexical-binding: t; -*-
 
-;; Defer garbage collection and file-name handlers during startup
+;; Defer GC and file-name handlers during startup
 (defvar default-file-name-handler-alist file-name-handler-alist)
 (setq gc-cons-threshold most-positive-fixnum
       gc-cons-percentage 0.6
@@ -12,17 +12,18 @@
                   gc-cons-percentage 0.1
                   file-name-handler-alist default-file-name-handler-alist)))
 
-;; Prevent implied frame resizing when changing fonts or UI elements
+;; Prevent implied frame resizing and startup clutter
 (setq frame-inhibit-implied-resize t
       inhibit-startup-screen t
       inhibit-startup-message t
       inhibit-startup-echo-area-message user-login-name
-      initial-scratch-message nil)
+      initial-scratch-message nil
+      package-enable-at-startup nil)
 
 ;; Strip UI chrome and paint Marathon dark background before frame creation
 (setq default-frame-alist
       '((font . "JetBrainsMono NF-14")
-		(background-color . "#101214")
+        (background-color . "#101214")
         (foreground-color . "#EAECEF")
         (cursor-color . "#C8FF00")
         (menu-bar-lines . 0)
@@ -33,9 +34,7 @@
 
 (setq tool-bar-mode nil
       menu-bar-mode nil
-      scroll-bar-mode nil)
-
-;; Silence native-comp warnings
-(setq native-comp-async-report-warnings-errors 'silent)
+      scroll-bar-mode nil
+      native-comp-async-report-warnings-errors 'silent)
 
 ;;; early-init.el ends here
