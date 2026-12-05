@@ -1,6 +1,5 @@
 vim.loader.enable()
 
-
 -- Space as leader key
 vim.g.mapleader = vim.keycode("<Space>")
 vim.g.maplocalleader = ","
@@ -8,12 +7,12 @@ vim.g.maplocalleader = ","
 -- Core options
 vim.o.number = true
 vim.o.relativenumber = true
+vim.o.cmdheight = 0
 vim.o.signcolumn = "no"
 vim.o.ruler = false
 vim.o.fillchars = { eob = " ", vert = "│" }
 vim.o.termguicolors = true
 vim.o.winborder = "single"
-vim.o.signcolumn = "no"
 vim.o.undofile = true
 vim.o.ignorecase = true
 vim.o.smartcase = true
@@ -33,93 +32,65 @@ vim.cmd("autocmd FileType man wincmd L")
 
 vim.pack.add({
 	{ src = "https://github.com/nvim-mini/mini.nvim" },
+	{ src = "https://github.com/folke/snacks.nvim" },
+	{ src = "https://github.com/folke/which-key.nvim" },
+	{ src = "https://github.com/folke/flash.nvim" },
+	{ src = "https://github.com/folke/todo-comments.nvim" },
 	{ src = "https://github.com/stevearc/conform.nvim" },
 	{ src = "https://github.com/stevearc/oil.nvim" },
-	{ src = "https://github.com/nvim-lua/plenary.nvim" }, -- Required by neogit
+	{ src = "https://github.com/nvim-lua/plenary.nvim" }, -- Required by neogit & todo-comments
 	{ src = "https://github.com/NeogitOrg/neogit" },
 	{ src = "https://github.com/nvim-orgmode/orgmode" },
-    { src = 'https://github.com/nvim-treesitter/nvim-treesitter', version = 'main'},
+	{ src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
 })
 
 -- Theme lives in colors/marathon.lua
 vim.cmd.colorscheme("marathon")
 
--- Mini.nvim QOL plugins
-require('mini.icons').setup({style = 'glyph'})
-require('mini.surround').setup({})
-require('mini.notify').setup({lsp_progress = { enable = false}})
-require('mini.bufremove').setup({})
-require('mini.statusline').setup({})
-require('mini.extra').setup({})
-require('mini.completion').setup({})
-require('mini.pairs').setup({})
-require('mini.ai').setup({})
+-- Mini.nvim (kept for icons, textobjects, editing, statusline, completion)
+require("mini.icons").setup({ style = "glyph" })
+require("mini.surround").setup({})
+require("mini.statusline").setup({})
+require("mini.completion").setup({})
+require("mini.pairs").setup({})
+require("mini.ai").setup({})
 
--- Mini.clue
-local miniclue = require("mini.clue")
-miniclue.setup({
-	window = {
-		delay = 0,
+-- Snacks.nvim
+require("snacks").setup({
+	animate = { enabled = true },
+	bufdelete = { enabled = true },
+    dashboard = {
+		enabled = true,
+		sections = {
+			{ section = "header" },
+			{ section = "keys", gap = 1, padding = 1 },
+		},
 	},
-	triggers = {
-		-- Leader triggers
-		{ mode = { "n", "x" }, keys = "<Leader>" },
-		-- `[` and `]` keys
-		{ mode = "n", keys = "[" },
-		{ mode = "n", keys = "]" },
-		-- Built-in completion
-		{ mode = "i", keys = "<C-x>" },
-		-- `g` key
-		{ mode = { "n", "x" }, keys = "g" },
-		-- Marks
-		{ mode = { "n", "x" }, keys = "'" },
-		{ mode = { "n", "x" }, keys = "`" },
-		-- Registers
-		{ mode = { "n", "x" }, keys = '"' },
-		{ mode = { "i", "c" }, keys = "<C-r>" },
-		-- Window commands
-		{ mode = "n", keys = "<C-w>" },
-		-- `z` key
-		{ mode = { "n", "x" }, keys = "z" },
-	},
+	explorer = { enabled = false }, -- Keeping oil.nvim
+	indent = { enabled = true },
+	notifier = { enabled = true },
+	picker = { enabled = true },
+	scope = { enabled = true },
+	scroll = { enabled = true },
+})
 
-	clues = {
-		-- Enhance this by adding descriptions for <Leader> mapping groups
-		{ mode = "n", keys = "<Leader>b", desc = "+Buffers" },
-		{ mode = "n", keys = "<Leader>c", desc = "+Compile" },
-		{ mode = "n", keys = "<Leader>f", desc = "+Find" },
-		{ mode = "n", keys = "<Leader>g", desc = "+Git" },
-		{ mode = "n", keys = "<Leader>o", desc = "+Org" },
-		{ mode = "n", keys = "<Leader>u", desc = "+Ui" },
-		miniclue.gen_clues.square_brackets(),
-		miniclue.gen_clues.builtin_completion(),
-		miniclue.gen_clues.g(),
-		miniclue.gen_clues.marks(),
-		miniclue.gen_clues.registers(),
-		miniclue.gen_clues.windows(),
-		miniclue.gen_clues.z(),
+-- Which-Key (replaces mini.clue)
+require("which-key").setup({
+	preset = "helix",
+	delay = 0,
+	spec = {
+		{ "<leader>b", group = "Buffers" },
+		{ "<leader>c", group = "Compile" },
+		{ "<leader>f", group = "Find" },
+		{ "<leader>g", group = "Git" },
+		{ "<leader>o", group = "Org" },
+		{ "<leader>u", group = "Ui" },
 	},
 })
 
-
-
--- Floating Picker
-require("mini.pick").setup({
-	window = {
-		config = function()
-			local height = math.floor(0.55 * vim.o.lines)
-			local width = math.floor(0.70 * vim.o.columns)
-			return {
-				anchor = "NW",
-				height = height,
-				width = width,
-				row = math.floor(0.5 * (vim.o.lines - height)),
-				col = math.floor(0.5 * (vim.o.columns - width)),
-				border = "single",
-			}
-		end,
-	},
-})
+-- Flash & Todo-Comments
+require("flash").setup({})
+require("todo-comments").setup({})
 
 -- File Explorer
 require("oil").setup({
@@ -150,21 +121,31 @@ require("orgmode").setup({
 	},
 })
 
-
 -- Per-language build commands for :make
 local compile_group = vim.api.nvim_create_augroup("CompileCommands", { clear = true })
 local compilers = {
-	rust = "cargo build",
-	zig = "zig build",
-	c = "make",
-	cpp = "make",
+	rust = { makeprg="cargo build"},
+	zig = { makeprg="zig build" },
+	c = { makeprg="make" },
+	cpp = { makeprg="make" },
+    odin = { 
+        makeprg="odin build src -out:app -vet -debug",
+        errorformat = table.concat({
+            "%f(%l:%c) %trror: %m",
+			"%f(%l:%c) Syntax %trror: %m",
+			"%f(%l:%c) %tarning: %m",
+			"%f(%l:%c) %m",
+			"%-G%.%#",
+        }, ","),
+    },
 }
 
 vim.api.nvim_create_autocmd("FileType", {
 	group = compile_group,
 	pattern = vim.tbl_keys(compilers),
 	callback = function(args)
-		vim.bo[args.buf].makeprg = compilers[args.match]
+        local cfg = compilers[args.match]
+		vim.bo[args.buf].makeprg = cfg.makeprg
 	end,
 })
 
@@ -176,55 +157,63 @@ vim.api.nvim_create_autocmd("QuickFixCmdPost", {
 })
 
 -- Formatters setup
-require('conform').setup({
-    formatters_by_ft = {
-        lua = {"stylua"},
-        rust = {"rustfmt"},
-        c = {"indent"},
-        zig = {"zigfmt"},
-    },
-    format_on_save = {
-        timeout_ms = 500,
-    },
-    formatters = {
-        indent = {
-            append_args = {"-linux"},
-        },
-    },
+require("conform").setup({
+	formatters_by_ft = {
+		lua = { "stylua" },
+		rust = { "rustfmt" },
+		c = { "indent" },
+		zig = { "zigfmt" },
+		odin = { "odinfmt" },
+	},
+	format_on_save = {
+		timeout_ms = 500,
+	},
+	formatters = {
+		indent = {
+			append_args = { "-linux" },
+		},
+	},
 })
-
-
 
 -- Treesitter setup
--- Try to update all parsers after a plugin update
-vim.api.nvim_create_autocmd('PackChanged', {
-  pattern = 'nvim-treesitter',
-  desc = 'Update treesitter parsers',
-  command = 'TSUpdate'
+vim.api.nvim_create_autocmd("PackChanged", {
+	pattern = "nvim-treesitter",
+	desc = "Update treesitter parsers",
+	command = "TSUpdate",
 })
 
--- NOTE: treesitter features **must** be enabled manually
--- https://github.com/nvim-treesitter/nvim-treesitter#supported-features
-vim.api.nvim_create_autocmd('FileType', {
-  pattern = {'lua', 'vim', 'help', 'c', 'cpp', 'fish', 'powershell'},
-  callback = function()
-    -- Enable treesitter based syntax highlight
-    pcall(vim.treesitter.start)
-  end
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = { "lua", "vim", "help", "c", "cpp", "fish", "powershell", "odin" },
+	callback = function()
+		pcall(vim.treesitter.start)
+	end,
 })
 
 -- Keymaps
 local map = vim.keymap.set
 
--- File Explorer & Find
+-- File Explorer & Find (Snacks Picker)
 map("n", "-", function()
 	require("oil").open_float()
 end, { desc = "Oil (float)" })
-map("n", "<leader>ff", "<cmd>Pick files<cr>", { desc = "Find files" })
-map("n", "<leader>fg", "<cmd>Pick grep_live<cr>", { desc = "Grep project" })
-map("n", "<leader>fb", "<cmd>Pick buffers<cr>", { desc = "Switch buffer" })
-map("n", "<leader>fr", "<cmd>Pick resume<cr>", { desc = "Resume picker" })
-map("n", "<leader>fh", "<cmd>Pick help<cr>", { desc = "Help tags" })
+map("n", "<leader>ff", function() Snacks.picker.files() end, { desc = "Find files" })
+map("n", "<leader>fg", function() Snacks.picker.grep() end, { desc = "Grep project" })
+map("n", "<leader>fb", function() Snacks.picker.buffers() end, { desc = "Switch buffer" })
+map("n", "<leader>fr", function() Snacks.picker.resume() end, { desc = "Resume picker" })
+map("n", "<leader>fh", function() Snacks.picker.help() end, { desc = "Help tags" })
+map("n", "<leader>fn", function() Snacks.notifier.show_history() end, { desc = "Notification history" })
+map("n", "<leader>ft", function() Snacks.picker.todo_comments() end, { desc = "Todo comments" })
+
+-- Flash navigation
+map({ "n", "x", "o" }, "s", function() require("flash").jump() end, { desc = "Flash" })
+map({ "n", "x", "o" }, "S", function() require("flash").treesitter() end, { desc = "Flash Treesitter" })
+map("o", "r", function() require("flash").remote() end, { desc = "Remote Flash" })
+map({ "o", "x" }, "R", function() require("flash").treesitter_search() end, { desc = "Treesitter Search" })
+map("c", "<c-s>", function() require("flash").toggle() end, { desc = "Toggle Flash Search" })
+
+-- Todo-Comments navigation
+map("n", "]t", function() require("todo-comments").jump_next() end, { desc = "Next todo comment" })
+map("n", "[t", function() require("todo-comments").jump_prev() end, { desc = "Previous todo comment" })
 
 -- Compile -> Check -> Edit
 map("n", "<leader>cc", ":make ", { desc = "Compile (prompt)" })
@@ -235,8 +224,8 @@ map("n", "]e", "<cmd>cnext<cr>", { desc = "Next error" })
 map("n", "[e", "<cmd>cprev<cr>", { desc = "Previous error" })
 
 -- Buffers & Utilities
-map("n", "<leader>bb", "<cmd>Pick buffers<cr>", { desc = "Switch buffer" })
-map('n', '<leader>bc', '<cmd>lua pcall(MiniBufremove.delete)<cr>', {desc = 'Close buffer'})
+map("n", "<leader>bb", function() Snacks.picker.buffers() end, { desc = "Switch buffer" })
+map("n", "<leader>bc", function() Snacks.bufdelete() end, { desc = "Close buffer" })
 map("n", "<leader>w", "<cmd>write<cr>", { desc = "Save buffer" })
 map("n", "<Esc>", "<cmd>nohlsearch<cr>", { desc = "Clear search highlight" })
 map("n", "<leader>un", function()
