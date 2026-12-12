@@ -59,7 +59,7 @@ require("mini.ai").setup({})
 require("snacks").setup({
 	animate = { enabled = true },
 	bufdelete = { enabled = true },
-    dashboard = {
+	dashboard = {
 		enabled = true,
 		sections = {
 			{ section = "header" },
@@ -80,10 +80,10 @@ require("which-key").setup({
 	delay = 0,
 	spec = {
 		{ "<leader>b", group = "Buffers" },
-		{ "<leader>c", group = "Compile" },
+		{ "<leader>c", group = "Compile", icon = { icon = "", color = "cyan" } },
 		{ "<leader>f", group = "Find" },
 		{ "<leader>g", group = "Git" },
-		{ "<leader>o", group = "Org" },
+		{ "<leader>o", group = "Org", icon = { cat = "filetype", name = "org" } },
 		{ "<leader>u", group = "Ui" },
 	},
 })
@@ -95,9 +95,6 @@ require("todo-comments").setup({})
 -- File Explorer
 require("oil").setup({
 	default_file_explorer = true,
-	columns = {},
-	view_options = { show_hidden = true },
-	float = { padding = 4, max_width = 90, max_height = 34, border = "single" },
 	keymaps = { ["q"] = "actions.close" },
 })
 
@@ -124,28 +121,31 @@ require("orgmode").setup({
 -- Per-language build commands for :make
 local compile_group = vim.api.nvim_create_augroup("CompileCommands", { clear = true })
 local compilers = {
-	rust = { makeprg="cargo build"},
-	zig = { makeprg="zig build" },
-	c = { makeprg="make" },
-	cpp = { makeprg="make" },
-    odin = { 
-        makeprg="odin build src -out:app -vet -debug",
-        errorformat = table.concat({
-            "%f(%l:%c) %trror: %m",
+	rust = { makeprg = "cargo build" },
+	zig = { makeprg = "zig build" },
+	c = { makeprg = "make" },
+	cpp = { makeprg = "make" },
+	odin = {
+		makeprg = "odin build src -out:app -vet -debug",
+		errorformat = table.concat({
+			"%f(%l:%c) %trror: %m",
 			"%f(%l:%c) Syntax %trror: %m",
 			"%f(%l:%c) %tarning: %m",
 			"%f(%l:%c) %m",
 			"%-G%.%#",
-        }, ","),
-    },
+		}, ","),
+	},
 }
 
 vim.api.nvim_create_autocmd("FileType", {
 	group = compile_group,
 	pattern = vim.tbl_keys(compilers),
 	callback = function(args)
-        local cfg = compilers[args.match]
+		local cfg = compilers[args.match]
 		vim.bo[args.buf].makeprg = cfg.makeprg
+		if cfg.errorformat then
+			vim.bo[args.buf].errorformat = cfg.errorformat
+		end
 	end,
 })
 
@@ -169,6 +169,12 @@ require("conform").setup({
 		timeout_ms = 500,
 	},
 	formatters = {
+		odinfmt = {
+			-- Change where to find the command if it isn't in your path.
+			command = "odinfmt",
+			args = { "-stdin" },
+			stdin = true,
+		},
 		indent = {
 			append_args = { "-linux" },
 		},
@@ -183,7 +189,7 @@ vim.api.nvim_create_autocmd("PackChanged", {
 })
 
 vim.api.nvim_create_autocmd("FileType", {
-	pattern = { "lua", "vim", "help", "c", "cpp", "fish", "powershell", "odin" },
+	pattern = { "lua", "vim", "help", "c", "cpp", "fish", "powershell", "odin", "haskell", "gleam" },
 	callback = function()
 		pcall(vim.treesitter.start)
 	end,
@@ -194,26 +200,57 @@ local map = vim.keymap.set
 
 -- File Explorer & Find (Snacks Picker)
 map("n", "-", function()
-	require("oil").open_float()
-end, { desc = "Oil (float)" })
-map("n", "<leader>ff", function() Snacks.picker.files() end, { desc = "Find files" })
-map("n", "<leader>fg", function() Snacks.picker.grep() end, { desc = "Grep project" })
-map("n", "<leader>fb", function() Snacks.picker.buffers() end, { desc = "Switch buffer" })
-map("n", "<leader>fr", function() Snacks.picker.resume() end, { desc = "Resume picker" })
-map("n", "<leader>fh", function() Snacks.picker.help() end, { desc = "Help tags" })
-map("n", "<leader>fn", function() Snacks.notifier.show_history() end, { desc = "Notification history" })
-map("n", "<leader>ft", function() Snacks.picker.todo_comments() end, { desc = "Todo comments" })
+	require("oil").open()
+end, { desc = "Oil" })
+map("n", "<leader>ff", function()
+	Snacks.picker.files()
+end, { desc = "Find files" })
+map("n", "<leader>fg", function()
+	Snacks.picker.grep()
+end, { desc = "Grep project" })
+map("n", "<leader>fm", function()
+	Snacks.picker.man()
+end, { desc = "Find man page" })
+map("n", "<leader>fb", function()
+	Snacks.picker.buffers()
+end, { desc = "Switch buffer" })
+map("n", "<leader>fr", function()
+	Snacks.picker.resume()
+end, { desc = "Resume picker" })
+map("n", "<leader>fh", function()
+	Snacks.picker.help()
+end, { desc = "Help tags" })
+map("n", "<leader>fn", function()
+	Snacks.notifier.show_history()
+end, { desc = "Notification history" })
+map("n", "<leader>ft", function()
+	Snacks.picker.todo_comments()
+end, { desc = "Todo comments" })
 
 -- Flash navigation
-map({ "n", "x", "o" }, "s", function() require("flash").jump() end, { desc = "Flash" })
-map({ "n", "x", "o" }, "S", function() require("flash").treesitter() end, { desc = "Flash Treesitter" })
-map("o", "r", function() require("flash").remote() end, { desc = "Remote Flash" })
-map({ "o", "x" }, "R", function() require("flash").treesitter_search() end, { desc = "Treesitter Search" })
-map("c", "<c-s>", function() require("flash").toggle() end, { desc = "Toggle Flash Search" })
+map({ "n", "x", "o" }, "s", function()
+	require("flash").jump()
+end, { desc = "Flash" })
+map({ "n", "x", "o" }, "S", function()
+	require("flash").treesitter()
+end, { desc = "Flash Treesitter" })
+map("o", "r", function()
+	require("flash").remote()
+end, { desc = "Remote Flash" })
+map({ "o", "x" }, "R", function()
+	require("flash").treesitter_search()
+end, { desc = "Treesitter Search" })
+map("c", "<c-s>", function()
+	require("flash").toggle()
+end, { desc = "Toggle Flash Search" })
 
 -- Todo-Comments navigation
-map("n", "]t", function() require("todo-comments").jump_next() end, { desc = "Next todo comment" })
-map("n", "[t", function() require("todo-comments").jump_prev() end, { desc = "Previous todo comment" })
+map("n", "]t", function()
+	require("todo-comments").jump_next()
+end, { desc = "Next todo comment" })
+map("n", "[t", function()
+	require("todo-comments").jump_prev()
+end, { desc = "Previous todo comment" })
 
 -- Compile -> Check -> Edit
 map("n", "<leader>cc", ":make ", { desc = "Compile (prompt)" })
@@ -224,8 +261,12 @@ map("n", "]e", "<cmd>cnext<cr>", { desc = "Next error" })
 map("n", "[e", "<cmd>cprev<cr>", { desc = "Previous error" })
 
 -- Buffers & Utilities
-map("n", "<leader>bb", function() Snacks.picker.buffers() end, { desc = "Switch buffer" })
-map("n", "<leader>bc", function() Snacks.bufdelete() end, { desc = "Close buffer" })
+map("n", "<leader>bb", function()
+	Snacks.picker.buffers()
+end, { desc = "Switch buffer" })
+map("n", "<leader>bc", function()
+	Snacks.bufdelete()
+end, { desc = "Close buffer" })
 map("n", "<leader>w", "<cmd>write<cr>", { desc = "Save buffer" })
 map("n", "<Esc>", "<cmd>nohlsearch<cr>", { desc = "Clear search highlight" })
 map("n", "<leader>un", function()

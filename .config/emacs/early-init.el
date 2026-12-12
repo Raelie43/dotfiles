@@ -22,7 +22,7 @@
 
 ;; Strip UI chrome and paint Marathon dark background before frame creation
 (setq default-frame-alist
-      '((font . "JetBrainsMono NF-14")
+      '((font . "JetBrainsMono Nerd Font-18")
         (background-color . "#101214")
         (foreground-color . "#EAECEF")
         (cursor-color . "#C8FF00")

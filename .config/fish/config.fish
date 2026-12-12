@@ -43,6 +43,8 @@ function y
     rm -f -- "$tmp"
 end
 
+alias python="python3"
+
 # Core & Navigation
 alias v="nvim"
 alias vi="nvim"
@@ -103,3 +105,4 @@ function fish_prompt
         $git_segment \
         $chevron
 end
+
