@@ -1,0 +1,272 @@
+;;; marathon-theme.el --- Marathon high-contrast HUD theme -*- lexical-binding: t; -*-
+
+;;; Commentary:
+;; High-contrast, zero-chrome HUD theme inspired by Bungie's Marathon
+;; ("Graphic Realism") aesthetic. Synced with marathon.lua and marathon.toml.
+
+;;; Code:
+
+(defconst marathon-palette
+  '(;; Matte Obsidian Surfaces
+    (bg         . "#0B0D0F")
+    (panel      . "#111418")
+    (bg-alt     . "#161B22")
+    (surface    . "#1E252E")
+    (border     . "#2D3643")
+    (sel-bg     . "#202E3D")
+
+    ;; Clinical Neutrals
+    (fg         . "#E6EBF2")
+    (fg-bright  . "#F5F8FC")
+    (fg-dim     . "#9BA6B5")
+    (muted      . "#687382")
+
+    ;; Pure Marathon UI Neons
+    (volt       . "#C2FE0B")
+    (cyan       . "#01FFFF")
+    (signal     . "#FF0D1A")
+    (violet     . "#5300FF")
+    (amber      . "#FFD000")
+
+    ;; Calibrated Syntax Accents
+    (volt-syn   . "#B6F522")
+    (cyan-syn   . "#3AE8FF")
+    (signal-syn . "#FF5468")
+    (violet-syn . "#9E86FF")
+    (steel      . "#89B4D8")
+    (amber-syn  . "#F2C94C")
+
+    ;; Diff Tints
+    (diff-add   . "#142615")
+    (diff-add-h . "#1B351D")
+    (diff-del   . "#2B1419")
+    (diff-del-h . "#3D1B22"))
+  "Color palette for the Marathon high-contrast HUD theme.")
+
+;; Static mode-line faces (zero runtime plist allocation)
+(defface marathon-ml-normal   '((t :weight bold)) "Evil normal badge."      :group 'marathon)
+(defface marathon-ml-insert   '((t :weight bold)) "Evil insert badge."      :group 'marathon)
+(defface marathon-ml-visual   '((t :weight bold)) "Evil visual badge."      :group 'marathon)
+(defface marathon-ml-replace  '((t :weight bold)) "Evil replace badge."     :group 'marathon)
+(defface marathon-ml-other    '((t :weight bold)) "Evil other/emacs badge." :group 'marathon)
+(defface marathon-ml-rec      '((t :weight bold)) "Macro recording badge."  :group 'marathon)
+(defface marathon-ml-vc-pfx   '((t))              "VC prefix."              :group 'marathon)
+(defface marathon-ml-vc       '((t :weight bold)) "VC branch."              :group 'marathon)
+(defface marathon-ml-buf      '((t :weight bold)) "Buffer name."            :group 'marathon)
+(defface marathon-ml-mod      '((t :weight bold)) "Modified flag."          :group 'marathon)
+(defface marathon-ml-ro       '((t :weight bold)) "Read-only flag."         :group 'marathon)
+(defface marathon-ml-narrow   '((t :weight bold)) "Narrowed flag."          :group 'marathon)
+(defface marathon-ml-lsp      '((t :weight bold)) "Eglot active badge."     :group 'marathon)
+(defface marathon-ml-err      '((t :weight bold)) "Flymake errors."         :group 'marathon)
+(defface marathon-ml-wrn      '((t :weight bold)) "Flymake warnings."       :group 'marathon)
+(defface marathon-ml-ok       '((t))              "Flymake OK."             :group 'marathon)
+(defface marathon-ml-mode     '((t :weight bold)) "Major mode."             :group 'marathon)
+(defface marathon-ml-size     '((t))              "Buffer size."            :group 'marathon)
+(defface marathon-ml-inactive '((t))              "Inactive mode-line."     :group 'marathon)
+
+(deftheme marathon "Marathon high-contrast HUD theme.")
+
+(let-alist marathon-palette
+  (custom-theme-set-faces
+   'marathon
+   ;; Core UI
+   `(default ((t (:foreground ,.fg :background ,.bg))))
+   `(cursor ((t (:background ,.volt))))
+   `(fringe ((t (:background ,.bg :foreground ,.muted))))
+   `(hl-line ((t (:background ,.bg-alt))))
+   `(region ((t (:foreground ,.fg-bright :background ,.sel-bg))))
+   `(shadow ((t (:foreground ,.muted))))
+   `(link ((t (:foreground ,.cyan-syn :underline t))))
+   `(tooltip ((t (:foreground ,.fg :background ,.panel))))
+   `(internal-border ((t (:background ,.border))))
+   `(child-frame-border ((t (:background ,.border))))
+   `(match ((t (:foreground ,.bg :background ,.amber :weight bold))))
+   `(isearch ((t (:foreground ,.fg-bright :background ,.signal :weight bold))))
+   `(lazy-highlight ((t (:foreground ,.bg :background ,.volt :weight bold))))
+   `(minibuffer-prompt ((t (:foreground ,.volt :weight bold))))
+   `(window-divider ((t (:foreground ,.border))))
+   `(window-divider-first-pixel ((t (:foreground ,.border))))
+   `(window-divider-last-pixel ((t (:foreground ,.border))))
+   `(vertical-border ((t (:foreground ,.border))))
+
+   ;; Evil Search & Ex
+   `(evil-ex-lazy-highlight ((t (:foreground ,.bg :background ,.volt :weight bold))))
+   `(evil-ex-substitute-matches ((t (:foreground ,.fg-bright :background ,.signal :strike-through t))))
+   `(evil-ex-substitute-replacement ((t (:foreground ,.bg :background ,.volt-syn :weight bold))))
+
+   ;; Line Numbers & Parens
+   `(line-number ((t (:foreground ,.muted :background ,.bg))))
+   `(line-number-current-line ((t (:foreground ,.volt :background ,.bg-alt :weight bold))))
+   `(show-paren-match ((t (:foreground ,.volt :background ,.surface :weight bold))))
+   `(show-paren-mismatch ((t (:foreground ,.fg-bright :background ,.signal :weight bold))))
+
+   ;; Mode-line & Header-line
+   `(mode-line ((t (:foreground ,.fg :background ,.panel :overline ,.border
+                    :box (:line-width (4 . 4) :color ,.panel)))))
+   `(mode-line-inactive ((t (:foreground ,.muted :background ,.bg-alt :overline ,.bg-alt
+                             :box (:line-width (4 . 4) :color ,.bg-alt)))))
+   `(header-line ((t (:foreground ,.fg-bright :background ,.bg-alt :underline ,.border))))
+   `(marathon-ml-normal   ((t (:foreground ,.bg :background ,.volt :weight bold))))
+   `(marathon-ml-insert   ((t (:foreground ,.bg :background ,.cyan :weight bold))))
+   `(marathon-ml-visual   ((t (:foreground ,.bg :background ,.amber :weight bold))))
+   `(marathon-ml-replace  ((t (:foreground ,.fg-bright :background ,.signal :weight bold))))
+   `(marathon-ml-other    ((t (:foreground ,.bg :background ,.fg :weight bold))))
+   `(marathon-ml-rec      ((t (:foreground ,.fg-bright :background ,.signal :weight bold))))
+   `(marathon-ml-vc-pfx   ((t (:foreground ,.muted :background ,.surface))))
+   `(marathon-ml-vc       ((t (:foreground ,.cyan :background ,.surface :weight bold))))
+   `(marathon-ml-buf      ((t (:foreground ,.fg-bright :background ,.bg-alt :weight bold))))
+   `(marathon-ml-mod      ((t (:foreground ,.signal :background ,.bg-alt :weight bold))))
+   `(marathon-ml-ro       ((t (:foreground ,.amber :background ,.bg-alt :weight bold))))
+   `(marathon-ml-narrow   ((t (:foreground ,.cyan :background ,.bg-alt :weight bold))))
+   `(marathon-ml-lsp      ((t (:foreground ,.bg :background ,.volt-syn :weight bold))))
+   `(marathon-ml-err      ((t (:foreground ,.fg-bright :background ,.signal :weight bold))))
+   `(marathon-ml-wrn      ((t (:foreground ,.bg :background ,.amber :weight bold))))
+   `(marathon-ml-ok       ((t (:foreground ,.volt :background ,.bg-alt))))
+   `(marathon-ml-mode     ((t (:foreground ,.cyan :background ,.surface :weight bold))))
+   `(marathon-ml-size     ((t (:foreground ,.muted :background ,.bg-alt))))
+   `(marathon-ml-inactive ((t (:foreground ,.muted))))
+
+   ;; Tab-bar & Eldoc-box
+   `(tab-bar ((t (:background ,.bg-alt :foreground ,.muted))))
+   `(tab-bar-tab ((t (:background ,.volt :foreground ,.bg :weight bold))))
+   `(tab-bar-tab-inactive ((t (:background ,.bg-alt :foreground ,.muted))))
+   `(eldoc-box-body ((t (:background ,.panel :foreground ,.fg))))
+   `(eldoc-box-border ((t (:background ,.border))))
+
+   ;; Vertico, Orderless, Marginalia, Consult, Corfu, Embark
+   `(completions-common-part ((t (:foreground ,.cyan :weight bold))))
+   `(completions-first-difference ((t (:foreground ,.volt :weight bold))))
+   `(vertico-current ((t (:background ,.volt :foreground ,.bg :weight bold :extend t))))
+   `(vertico-group-title ((t (:foreground ,.cyan-syn :weight bold))))
+   `(orderless-match-face-0 ((t (:foreground ,.cyan :weight bold))))
+   `(orderless-match-face-1 ((t (:foreground ,.volt :weight bold))))
+   `(orderless-match-face-2 ((t (:foreground ,.amber :weight bold))))
+   `(orderless-match-face-3 ((t (:foreground ,.violet-syn :weight bold))))
+   `(marginalia-documentation ((t (:foreground ,.muted :slant italic))))
+   `(marginalia-key ((t (:foreground ,.volt :weight bold))))
+   `(consult-preview-line ((t (:background ,.sel-bg :extend t))))
+   `(corfu-default ((t (:background ,.panel :foreground ,.fg))))
+   `(corfu-current ((t (:background ,.volt :foreground ,.bg :weight bold))))
+   `(corfu-annotations ((t (:foreground ,.muted :slant italic))))
+   `(corfu-deprecated ((t (:foreground ,.muted :strike-through t))))
+   `(corfu-bar ((t (:background ,.cyan))))
+   `(corfu-border ((t (:background ,.border))))
+   `(corfu-popupinfo ((t (:background ,.surface :foreground ,.fg))))
+   `(embark-keybinding ((t (:foreground ,.volt :weight bold))))
+   `(embark-target ((t (:background ,.surface :foreground ,.cyan :weight bold))))
+
+   ;; Which-key
+   `(which-key-key-face ((t (:foreground ,.volt :weight bold))))
+   `(which-key-separator-face ((t (:foreground ,.muted))))
+   `(which-key-group-description-face ((t (:foreground ,.cyan-syn :weight bold))))
+   `(which-key-command-description-face ((t (:foreground ,.fg))))
+
+   ;; Syntax (Synced with marathon.lua)
+   `(font-lock-comment-face ((t (:foreground ,.muted :slant italic))))
+   `(font-lock-doc-face ((t (:foreground ,.fg-dim :slant italic))))
+   `(font-lock-constant-face ((t (:foreground ,.violet-syn))))
+   `(font-lock-number-face ((t (:foreground ,.violet-syn))))
+   `(font-lock-string-face ((t (:foreground ,.volt-syn))))
+   `(font-lock-variable-name-face ((t (:foreground ,.fg))))
+   `(font-lock-variable-use-face ((t (:foreground ,.fg))))
+   `(font-lock-property-name-face ((t (:foreground ,.fg))))
+   `(font-lock-function-name-face ((t (:foreground ,.fg-bright :weight bold))))
+   `(font-lock-function-call-face ((t (:foreground ,.fg-bright))))
+   `(font-lock-keyword-face ((t (:foreground ,.cyan-syn :weight bold))))
+   `(font-lock-builtin-face ((t (:foreground ,.signal-syn :weight bold))))
+   `(font-lock-preprocessor-face ((t (:foreground ,.cyan-syn))))
+   `(font-lock-type-face ((t (:foreground ,.steel))))
+   `(font-lock-operator-face ((t (:foreground ,.fg-dim))))
+   `(font-lock-punctuation-face ((t (:foreground ,.fg-dim))))
+   `(font-lock-warning-face ((t (:foreground ,.amber-syn :weight bold))))
+   `(error ((t (:foreground ,.signal :weight bold))))
+   `(warning ((t (:foreground ,.amber :weight bold))))
+   `(success ((t (:foreground ,.volt-syn :weight bold))))
+
+   ;; Eglot, Xref, Compilation, Flymake & ANSI
+   `(eglot-highlight-symbol-face ((t (:background ,.surface :weight bold))))
+   `(eglot-inlay-hint-face ((t (:foreground ,.muted :slant italic :height 0.9))))
+   `(eglot-diagnostic-tag-unnecessary-face ((t (:foreground ,.muted :underline (:style wave :color ,.muted)))))
+   `(xref-file-header ((t (:foreground ,.cyan-syn :weight bold))))
+   `(xref-line-number ((t (:foreground ,.violet-syn))))
+   `(xref-match ((t (:background ,.sel-bg :foreground ,.fg-bright :weight bold))))
+   `(compilation-error ((t (:foreground ,.signal :weight bold))))
+   `(compilation-warning ((t (:foreground ,.amber :weight bold))))
+   `(compilation-info ((t (:foreground ,.cyan))))
+   `(compilation-line-number ((t (:foreground ,.violet-syn))))
+   `(flymake-error ((t (:underline (:style wave :color ,.signal)))))
+   `(flymake-warning ((t (:underline (:style wave :color ,.amber)))))
+   `(flymake-note ((t (:underline (:style wave :color ,.cyan)))))
+   `(flymake-end-of-line-diagnostics-face ((t (:foreground ,.muted :slant italic))))
+   `(ansi-color-black ((t (:foreground ,.bg-alt :background ,.bg-alt))))
+   `(ansi-color-red ((t (:foreground ,.signal :background ,.signal))))
+   `(ansi-color-green ((t (:foreground ,.volt-syn :background ,.volt-syn))))
+   `(ansi-color-yellow ((t (:foreground ,.amber-syn :background ,.amber-syn))))
+   `(ansi-color-blue ((t (:foreground ,.steel :background ,.steel))))
+   `(ansi-color-magenta ((t (:foreground ,.violet-syn :background ,.violet-syn))))
+   `(ansi-color-cyan ((t (:foreground ,.cyan-syn :background ,.cyan-syn))))
+   `(ansi-color-white ((t (:foreground ,.fg :background ,.fg))))
+   `(ansi-color-bright-black ((t (:foreground ,.muted :background ,.muted))))
+   `(ansi-color-bright-red ((t (:foreground ,.signal-syn :background ,.signal-syn))))
+   `(ansi-color-bright-green ((t (:foreground ,.volt :background ,.volt))))
+   `(ansi-color-bright-yellow ((t (:foreground ,.amber :background ,.amber))))
+   `(ansi-color-bright-blue ((t (:foreground ,.cyan :background ,.cyan))))
+   `(ansi-color-bright-magenta ((t (:foreground ,.violet :background ,.violet))))
+   `(ansi-color-bright-cyan ((t (:foreground ,.cyan :background ,.cyan))))
+   `(ansi-color-bright-white ((t (:foreground ,.fg-bright :background ,.fg-bright))))
+
+   ;; Magit & Diff
+   `(magit-section-heading ((t (:foreground ,.volt :weight bold))))
+   `(magit-section-highlight ((t (:background ,.bg-alt :extend t))))
+   `(magit-branch-local ((t (:foreground ,.cyan-syn :weight bold))))
+   `(magit-branch-remote ((t (:foreground ,.volt-syn :weight bold))))
+   `(magit-diff-hunk-heading ((t (:background ,.surface :foreground ,.fg :extend t))))
+   `(magit-diff-hunk-heading-highlight ((t (:background ,.border :foreground ,.volt :weight bold :extend t))))
+   `(magit-diff-added ((t (:background ,.diff-add :foreground ,.volt-syn :extend t))))
+   `(magit-diff-added-highlight ((t (:background ,.diff-add-h :foreground ,.volt-syn :extend t))))
+   `(magit-diff-removed ((t (:background ,.diff-del :foreground ,.signal-syn :extend t))))
+   `(magit-diff-removed-highlight ((t (:background ,.diff-del-h :foreground ,.signal-syn :extend t))))
+
+   ;; Dired, Org, Org-Modern & Avy
+   `(dired-directory ((t (:foreground ,.cyan-syn :weight bold))))
+   `(dired-marked ((t (:foreground ,.bg :background ,.volt :weight bold))))
+   `(dired-flagged ((t (:foreground ,.fg-bright :background ,.signal :weight bold))))
+   `(org-document-title ((t (:foreground ,.volt :weight bold :height 1.3))))
+   `(org-document-info ((t (:foreground ,.cyan-syn))))
+   `(org-meta-line ((t (:foreground ,.muted))))
+   `(org-level-1 ((t (:foreground ,.volt :weight bold))))
+   `(org-level-2 ((t (:foreground ,.cyan-syn :weight bold))))
+   `(org-level-3 ((t (:foreground ,.violet-syn :weight bold))))
+   `(org-level-4 ((t (:foreground ,.steel :weight bold))))
+   `(org-level-5 ((t (:foreground ,.fg-bright :weight bold))))
+   `(org-level-6 ((t (:foreground ,.fg-dim :weight bold))))
+   `(org-todo ((t (:foreground ,.signal :weight bold))))
+   `(org-done ((t (:foreground ,.muted :weight bold))))
+   `(org-headline-done ((t (:foreground ,.muted :strike-through t))))
+   `(org-date ((t (:foreground ,.cyan-syn :underline t))))
+   `(org-table ((t (:foreground ,.fg :background ,.bg-alt))))
+   `(org-quote ((t (:foreground ,.fg-dim :background ,.bg-alt :slant italic :extend t))))
+   `(org-code ((t (:foreground ,.volt-syn :background ,.bg-alt))))
+   `(org-verbatim ((t (:foreground ,.cyan-syn :background ,.bg-alt))))
+   `(org-block ((t (:background ,.bg-alt :extend t))))
+   `(org-block-begin-line ((t (:foreground ,.muted :background ,.surface :extend t))))
+   `(org-block-end-line ((t (:foreground ,.muted :background ,.surface :extend t))))
+   `(org-modern-label ((t (:height 0.9 :weight bold))))
+   `(org-modern-todo ((t (:background ,.signal :foreground ,.fg-bright :weight bold))))
+   `(org-modern-done ((t (:background ,.volt :foreground ,.bg :weight bold))))
+   `(org-modern-tag ((t (:background ,.surface :foreground ,.amber-syn :weight bold))))
+   `(org-modern-date-active ((t (:background ,.surface :foreground ,.cyan-syn))))
+   `(org-modern-date-inactive ((t (:background ,.bg-alt :foreground ,.muted))))
+   `(avy-lead-face ((t (:background ,.signal :foreground ,.fg-bright :weight bold))))
+   `(avy-lead-face-0 ((t (:background ,.volt :foreground ,.bg :weight bold))))
+   `(avy-lead-face-1 ((t (:background ,.cyan :foreground ,.bg :weight bold))))
+   `(avy-lead-face-2 ((t (:background ,.amber :foreground ,.bg :weight bold))))))
+
+;;;###autoload
+(when load-file-name
+  (add-to-list 'custom-theme-load-path
+               (file-name-as-directory (file-name-directory load-file-name))))
+
+(provide-theme 'marathon)
+
+;;; marathon-theme.el ends here
