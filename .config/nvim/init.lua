@@ -23,23 +23,57 @@ vim.o.shiftwidth = 4
 vim.o.expandtab = true
 vim.o.splitright = true
 
--- Disable NetRW (Oil replaces it)
-vim.g.loaded_netrw = 1
-vim.g.loaded_netrwPlugin = 1
+-- Netrw (tuned for minimal, Oil-like browsing)
+vim.g.netrw_banner = 0
+vim.g.netrw_liststyle = 0
+vim.g.netrw_browse_split = 0
+vim.g.netrw_winsize = 25
+vim.g.netrw_altv = 1
+vim.g.netrw_keepdir = 0
+
+-- Native Find, Grep & OS-Aware Include Path setup
+local is_win = vim.fn.has("win32") == 1
+vim.opt.path:append("**")
+vim.opt.wildignore:append({ "*/.git/*", "*/node_modules/*", "*/target/*" })
+
+if is_win then
+	-- Pick up MSVC / Windows SDK include dirs if launched from a dev shell
+	local win_inc = vim.env.INCLUDE
+	if win_inc and win_inc ~= "" then
+		for dir in string.gmatch(win_inc, "[^;]+") do
+			if vim.fn.isdirectory(dir) == 1 then
+				vim.opt.path:append(dir)
+			end
+		end
+	end
+else
+	for _, dir in ipairs({ "/usr/include", "/usr/local/include" }) do
+		if vim.fn.isdirectory(dir) == 1 then
+			vim.opt.path:append(dir .. "/**")
+		end
+	end
+end
+
+-- Works on both Linux and Windows (if MinGW/Clang is installed)
+local cc = vim.fn.executable("gcc") == 1 and "gcc" or (vim.fn.executable("clang") == 1 and "clang" or nil)
+if cc then
+	local inc = vim.fn.system({ cc, "-print-file-name=include" }):gsub("%s+$", "")
+	if vim.v.shell_error == 0 and vim.fn.isdirectory(inc) == 1 then
+		vim.opt.path:append(inc)
+	end
+end
+
+if vim.fn.executable("rg") == 1 then
+	vim.o.grepprg = "rg --vimgrep --smart-case --hidden --glob '!.git'"
+	vim.o.grepformat = "%f:%l:%c:%m"
+end
 
 -- Split right when browsing man pages with K
 vim.cmd("autocmd FileType man wincmd L")
 
+-- Plugins (Minimal)
 vim.pack.add({
 	{ src = "https://github.com/nvim-mini/mini.nvim" },
-	{ src = "https://github.com/folke/snacks.nvim" },
-	{ src = "https://github.com/folke/which-key.nvim" },
-	{ src = "https://github.com/folke/flash.nvim" },
-	{ src = "https://github.com/folke/todo-comments.nvim" },
-	{ src = "https://github.com/stevearc/conform.nvim" },
-	{ src = "https://github.com/stevearc/oil.nvim" },
-	{ src = "https://github.com/nvim-lua/plenary.nvim" }, -- Required by neogit & todo-comments
-	{ src = "https://github.com/NeogitOrg/neogit" },
 	{ src = "https://github.com/nvim-orgmode/orgmode" },
 	{ src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
 })
@@ -47,63 +81,40 @@ vim.pack.add({
 -- Theme lives in colors/marathon.lua
 vim.cmd.colorscheme("marathon")
 
--- Mini.nvim (kept for icons, textobjects, editing, statusline, completion)
-require("mini.icons").setup({ style = "glyph" })
+-- Mini.nvim modules
+require("mini.basics").setup({
+	options = { basic = false }, -- Keep your explicit options above
+	mappings = { basic = true, windows = true },
+})
 require("mini.surround").setup({})
-require("mini.statusline").setup({})
-require("mini.completion").setup({})
 require("mini.pairs").setup({})
 require("mini.ai").setup({})
+require("mini.jump").setup({})
+require("mini.bufremove").setup({})
 
--- Snacks.nvim
-require("snacks").setup({
-	animate = { enabled = true },
-	bufdelete = { enabled = true },
-	dashboard = {
-		enabled = true,
-		sections = {
-			{ section = "header" },
-			{ section = "keys", gap = 1, padding = 1 },
-		},
+local miniclue = require("mini.clue")
+miniclue.setup({
+	triggers = {
+		{ mode = "n", keys = "<Leader>" },
+		{ mode = "x", keys = "<Leader>" },
+		{ mode = "n", keys = "<LocalLeader>" },
+		{ mode = "n", keys = "g" },
+		{ mode = "x", keys = "g" },
+		{ mode = "n", keys = "[" },
+		{ mode = "n", keys = "]" },
+		{ mode = "n", keys = "<C-w>" },
 	},
-	explorer = { enabled = false }, -- Keeping oil.nvim
-	indent = { enabled = true },
-	notifier = { enabled = true },
-	picker = { enabled = true },
-	scope = { enabled = true },
-	scroll = { enabled = true },
-})
-
--- Which-Key (replaces mini.clue)
-require("which-key").setup({
-	preset = "helix",
-	delay = 0,
-	spec = {
-		{ "<leader>b", group = "Buffers" },
-		{ "<leader>c", group = "Compile", icon = { icon = "", color = "cyan" } },
-		{ "<leader>f", group = "Find" },
-		{ "<leader>g", group = "Git" },
-		{ "<leader>o", group = "Org", icon = { cat = "filetype", name = "org" } },
-		{ "<leader>u", group = "Ui" },
+	clues = {
+		{ mode = "n", keys = "<Leader>b", desc = "+Buffers" },
+		{ mode = "n", keys = "<Leader>c", desc = "+Compile" },
+		{ mode = "n", keys = "<Leader>g", desc = "+Git" },
+		{ mode = "n", keys = "<Leader>o", desc = "+Org" },
+		{ mode = "n", keys = "<Leader>u", desc = "+UI" },
+		miniclue.gen_clues.builtin_completion(),
+		miniclue.gen_clues.g(),
+		miniclue.gen_clues.windows(),
 	},
-})
-
--- Flash & Todo-Comments
-require("flash").setup({})
-require("todo-comments").setup({})
-
--- File Explorer
-require("oil").setup({
-	default_file_explorer = true,
-	keymaps = { ["q"] = "actions.close" },
-})
-
--- Git
-require("neogit").setup({
-	kind = "floating",
-	disable_hint = true,
-	graph_style = "unicode",
-	floating = { relative = "editor", width = 0.9, height = 0.85, border = "single" },
+	window = { delay = 0 },
 })
 
 -- Orgmode (matches ~/orgfiles/)
@@ -118,67 +129,22 @@ require("orgmode").setup({
 	},
 })
 
--- Per-language build commands for :make
-local compile_group = vim.api.nvim_create_augroup("CompileCommands", { clear = true })
-local compilers = {
-	rust = { makeprg = "cargo build" },
-	zig = { makeprg = "zig build" },
-	c = { makeprg = "make" },
-	cpp = { makeprg = "make" },
-	odin = {
-		makeprg = "odin build src -out:app -vet -debug",
-		errorformat = table.concat({
-			"%f(%l:%c) %trror: %m",
-			"%f(%l:%c) Syntax %trror: %m",
-			"%f(%l:%c) %tarning: %m",
-			"%f(%l:%c) %m",
-			"%-G%.%#",
-		}, ","),
-	},
+-- OS-Safe Native Formatting (falls back to built-in = indent when binary is missing)
+local fmt_group = vim.api.nvim_create_augroup("NativeFormat", { clear = true })
+local formatters = {
+	c = { bin = "indent", cmd = "indent -linux" },
+	lua = { bin = "stylua", cmd = "stylua -" },
 }
 
 vim.api.nvim_create_autocmd("FileType", {
-	group = compile_group,
-	pattern = vim.tbl_keys(compilers),
+	group = fmt_group,
+	pattern = vim.tbl_keys(formatters),
 	callback = function(args)
-		local cfg = compilers[args.match]
-		vim.bo[args.buf].makeprg = cfg.makeprg
-		if cfg.errorformat then
-			vim.bo[args.buf].errorformat = cfg.errorformat
+		local fmt = formatters[args.match]
+		if vim.fn.executable(fmt.bin) == 1 then
+			vim.bo[args.buf].formatprg = fmt.cmd
 		end
 	end,
-})
-
--- Auto-open quickfix window when :make produces errors
-vim.api.nvim_create_autocmd("QuickFixCmdPost", {
-	group = compile_group,
-	pattern = "[^l]*",
-	command = "cwindow",
-})
-
--- Formatters setup
-require("conform").setup({
-	formatters_by_ft = {
-		lua = { "stylua" },
-		rust = { "rustfmt" },
-		c = { "indent" },
-		zig = { "zigfmt" },
-		odin = { "odinfmt" },
-	},
-	format_on_save = {
-		timeout_ms = 500,
-	},
-	formatters = {
-		odinfmt = {
-			-- Change where to find the command if it isn't in your path.
-			command = "odinfmt",
-			args = { "-stdin" },
-			stdin = true,
-		},
-		indent = {
-			append_args = { "-linux" },
-		},
-	},
 })
 
 -- Treesitter setup
@@ -189,7 +155,7 @@ vim.api.nvim_create_autocmd("PackChanged", {
 })
 
 vim.api.nvim_create_autocmd("FileType", {
-	pattern = { "lua", "vim", "help", "c", "cpp", "fish", "powershell", "odin", "haskell", "gleam" },
+	pattern = { "lua", "vim", "help", "c", "cpp" },
 	callback = function()
 		pcall(vim.treesitter.start)
 	end,
@@ -198,81 +164,40 @@ vim.api.nvim_create_autocmd("FileType", {
 -- Keymaps
 local map = vim.keymap.set
 
--- File Explorer & Find (Snacks Picker)
-map("n", "-", function()
-	require("oil").open()
-end, { desc = "Oil" })
-map("n", "<leader>ff", function()
-	Snacks.picker.files()
-end, { desc = "Find files" })
-map("n", "<leader>fg", function()
-	Snacks.picker.grep()
-end, { desc = "Grep project" })
-map("n", "<leader>fm", function()
-	Snacks.picker.man()
-end, { desc = "Find man page" })
-map("n", "<leader>fb", function()
-	Snacks.picker.buffers()
-end, { desc = "Switch buffer" })
-map("n", "<leader>fr", function()
-	Snacks.picker.resume()
-end, { desc = "Resume picker" })
-map("n", "<leader>fh", function()
-	Snacks.picker.help()
-end, { desc = "Help tags" })
-map("n", "<leader>fn", function()
-	Snacks.notifier.show_history()
-end, { desc = "Notification history" })
-map("n", "<leader>ft", function()
-	Snacks.picker.todo_comments()
-end, { desc = "Todo comments" })
+-- Native File Explorer, Find, Grep & Format
+map("n", "-", "<cmd>Explore<cr>", { desc = "Netrw Explorer" })
+map("n", "<leader>f", ":find ", { desc = "Find file" })
+map("n", "<leader>/", ":silent grep! ", { desc = "Grep project" })
+map("n", "<leader>cf", function()
+	local view = vim.fn.winsaveview()
+	if vim.bo.formatprg ~= "" then
+		vim.cmd("silent normal! gggqG")
+	else
+		vim.cmd("silent normal! gg=G")
+	end
+	vim.fn.winrestview(view)
+end, { desc = "Format buffer" })
 
--- Flash navigation
-map({ "n", "x", "o" }, "s", function()
-	require("flash").jump()
-end, { desc = "Flash" })
-map({ "n", "x", "o" }, "S", function()
-	require("flash").treesitter()
-end, { desc = "Flash Treesitter" })
-map("o", "r", function()
-	require("flash").remote()
-end, { desc = "Remote Flash" })
-map({ "o", "x" }, "R", function()
-	require("flash").treesitter_search()
-end, { desc = "Treesitter Search" })
-map("c", "<c-s>", function()
-	require("flash").toggle()
-end, { desc = "Toggle Flash Search" })
-
--- Todo-Comments navigation
-map("n", "]t", function()
-	require("todo-comments").jump_next()
-end, { desc = "Next todo comment" })
-map("n", "[t", function()
-	require("todo-comments").jump_prev()
-end, { desc = "Previous todo comment" })
+-- Native Git wrappers
+map("n", "<leader>gs", "<cmd>!git status -s<cr>", { desc = "Git status" })
+map("n", "<leader>gd", "<cmd>!git diff<cr>", { desc = "Git diff" })
+map("n", "<leader>gl", "<cmd>!git log -n 10 --oneline<cr>", { desc = "Git log" })
 
 -- Compile -> Check -> Edit
 map("n", "<leader>cc", ":make ", { desc = "Compile (prompt)" })
 map("n", "<leader>cr", "<cmd>silent make! | redraw!<cr>", { desc = "Recompile" })
 map("n", "<leader>co", "<cmd>copen<cr>", { desc = "Open quickfix" })
 map("n", "<leader>cq", "<cmd>cclose<cr>", { desc = "Close quickfix" })
-map("n", "]e", "<cmd>cnext<cr>", { desc = "Next error" })
-map("n", "[e", "<cmd>cprev<cr>", { desc = "Previous error" })
+map("n", "]e", "<cmd>cnext<cr>", { desc = "Next quickfix item" })
+map("n", "[e", "<cmd>cprev<cr>", { desc = "Previous quickfix item" })
 
 -- Buffers & Utilities
-map("n", "<leader>bb", function()
-	Snacks.picker.buffers()
-end, { desc = "Switch buffer" })
+map("n", "<leader>bb", ":ls<cr>:b ", { desc = "Switch buffer" })
 map("n", "<leader>bc", function()
-	Snacks.bufdelete()
+	require("mini.bufremove").delete()
 end, { desc = "Close buffer" })
-map("n", "<leader>w", "<cmd>write<cr>", { desc = "Save buffer" })
 map("n", "<Esc>", "<cmd>nohlsearch<cr>", { desc = "Clear search highlight" })
 map("n", "<leader>un", function()
 	vim.opt.number = not vim.opt.number:get()
 	vim.opt.relativenumber = vim.opt.number:get()
 end, { desc = "Toggle line numbers" })
-
--- Git
-map("n", "<leader>gm", "<cmd>Neogit<cr>", { desc = "Neogit" })
