@@ -31,6 +31,8 @@ vim.g.netrw_winsize = 25
 vim.g.netrw_altv = 1
 vim.g.netrw_keepdir = 0
 
+require("vim._core.ui2").enable({ enable = true, msg = { targets = "msg" } })
+
 -- Native Find, Grep & OS-Aware Include Path setup
 local is_win = vim.fn.has("win32") == 1
 vim.opt.path:append("**")
@@ -76,10 +78,17 @@ vim.pack.add({
 	{ src = "https://github.com/nvim-mini/mini.nvim" },
 	{ src = "https://github.com/nvim-orgmode/orgmode" },
 	{ src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
+    { src = "https://github.com/simifalaye/minibuffer.nvim" },
 })
 
 -- Theme lives in colors/marathon.lua
 vim.cmd.colorscheme("marathon")
+
+local minibuffer = require("minibuffer")
+
+vim.ui.select = require("minibuffer.builtin.ui_select")
+vim.ui.input = require("minibuffer.builtin.ui_input")
+
 
 -- Mini.nvim modules
 require("mini.basics").setup({
@@ -166,8 +175,11 @@ local map = vim.keymap.set
 
 -- Native File Explorer, Find, Grep & Format
 map("n", "-", "<cmd>Explore<cr>", { desc = "Netrw Explorer" })
-map("n", "<leader>f", ":find ", { desc = "Find file" })
-map("n", "<leader>/", ":silent grep! ", { desc = "Grep project" })
+map("n", "<leader>f", require("minibuffer.builtin.files"), { desc = "Find file" })
+map("n", "<leader>/", require("minibuffer.builtin.live-grep"), { desc = "Grep project" })
+-- map("n", "<leader>f", ":find ", { desc = "Find file" })
+-- map("n", "<leader>/", ":silent grep! ", { desc = "Grep project" })
+map("n", "<leader>m", require("minibuffer.builtin.manpages"), { desc = "Find manpages" })
 map("n", "<leader>cf", function()
 	local view = vim.fn.winsaveview()
 	if vim.bo.formatprg ~= "" then
@@ -177,6 +189,8 @@ map("n", "<leader>cf", function()
 	end
 	vim.fn.winrestview(view)
 end, { desc = "Format buffer" })
+
+
 
 -- Native Git wrappers
 map("n", "<leader>gs", "<cmd>!git status -s<cr>", { desc = "Git status" })
@@ -192,7 +206,8 @@ map("n", "]e", "<cmd>cnext<cr>", { desc = "Next quickfix item" })
 map("n", "[e", "<cmd>cprev<cr>", { desc = "Previous quickfix item" })
 
 -- Buffers & Utilities
-map("n", "<leader>bb", ":ls<cr>:b ", { desc = "Switch buffer" })
+-- map("n", "<leader>bb", ":ls<cr>:b ", { desc = "Switch buffer" })
+map("n", "<leader>bb", require("minibuffer.builtin.buffers"), { desc = "Switch buffer" })
 map("n", "<leader>bc", function()
 	require("mini.bufremove").delete()
 end, { desc = "Close buffer" })
