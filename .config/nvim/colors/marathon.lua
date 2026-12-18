@@ -90,14 +90,74 @@ local groups = {
 	StatusLineNC = { fg = c.muted, bg = c.bg_alt },
 	StatusLineTerm = { fg = c.fg, bg = c.panel },
 	StatusLineTermNC = { fg = c.muted, bg = c.bg_alt },
-	StlMode = { fg = c.bg, bg = c.volt, bold = true },
-	StlGit = { fg = c.cyan, bg = c.surface, bold = true },
-	StlQf = { fg = c.fg_bright, bg = c.signal, bold = true },
 	WinBar = { fg = c.fg_bright, bg = c.bg, bold = true },
 	WinBarNC = { fg = c.muted, bg = c.bg },
 	TabLine = { fg = c.muted, bg = c.bg_alt },
 	TabLineSel = { fg = c.bg, bg = c.volt, bold = true },
 	TabLineFill = { bg = c.bg_alt },
+
+	-- Mini.statusline (Marathon tactical mode badges)
+	MiniStatuslineModeNormal = { fg = c.bg, bg = c.volt, bold = true },
+	MiniStatuslineModeInsert = { fg = c.bg, bg = c.cyan, bold = true },
+	MiniStatuslineModeVisual = { fg = c.fg_bright, bg = c.violet, bold = true },
+	MiniStatuslineModeReplace = { fg = c.fg_bright, bg = c.signal, bold = true },
+	MiniStatuslineModeCommand = { fg = c.bg, bg = c.amber, bold = true },
+	MiniStatuslineModeOther = { fg = c.bg, bg = c.steel, bold = true },
+	MiniStatuslineDevinfo = { fg = c.cyan_syn, bg = c.surface, bold = true },
+	MiniStatuslineFilename = { fg = c.fg, bg = c.panel },
+	MiniStatuslineFileinfo = { fg = c.fg_dim, bg = c.surface },
+	MiniStatuslineInactive = { fg = c.muted, bg = c.bg_alt },
+
+	-- Mini.pick
+	MiniPickNormal = { fg = c.fg, bg = c.panel },
+	MiniPickBorder = { fg = c.cyan, bg = c.panel },
+	MiniPickBorderBusy = { fg = c.amber, bg = c.panel },
+	MiniPickBorderText = { fg = c.bg, bg = c.cyan, bold = true },
+	MiniPickHeader = { fg = c.volt, bg = c.panel, bold = true },
+	MiniPickPrompt = { fg = c.fg_bright, bg = c.bg_alt, bold = true },
+	MiniPickPromptPrefix = { fg = c.volt, bg = c.bg_alt, bold = true },
+	MiniPickPromptCaret = { fg = c.volt, bg = c.bg_alt },
+	MiniPickMatchCurrent = { fg = c.fg_bright, bg = c.sel_bg, bold = true },
+	MiniPickMatchMarked = { fg = c.bg, bg = c.amber, bold = true },
+	MiniPickMatchRanges = { fg = c.volt, bold = true },
+	MiniPickPreviewLine = { bg = c.sel_bg },
+	MiniPickPreviewRegion = { bg = c.surface },
+	MiniPickIconDirectory = { fg = c.cyan_syn },
+	MiniPickIconFile = { fg = c.fg_dim },
+
+	-- Mini.starter
+	MiniStarterHeader = { fg = c.volt, bold = true },
+	MiniStarterFooter = { fg = c.muted, italic = true },
+	MiniStarterSection = { fg = c.cyan_syn, bold = true },
+	MiniStarterItem = { fg = c.fg },
+	MiniStarterItemBullet = { fg = c.border },
+	MiniStarterItemPrefix = { fg = c.amber, bold = true },
+	MiniStarterQuery = { fg = c.bg, bg = c.volt, bold = true },
+	MiniStarterCurrent = { fg = c.fg_bright, bg = c.sel_bg, bold = true },
+	MiniStarterInactive = { fg = c.muted },
+
+	-- Mini.clue, Mini.jump, Mini.surround, Mini.notify
+	MiniClueBorder = { fg = c.border, bg = c.panel },
+	MiniClueDescGroup = { fg = c.cyan_syn, bold = true },
+	MiniClueDescSingle = { fg = c.fg },
+	MiniClueNextKey = { fg = c.volt, bold = true },
+	MiniClueNextKeyWithPostkeys = { fg = c.signal_syn, bold = true },
+	MiniClueSeparator = { fg = c.muted },
+	MiniClueTitle = { fg = c.bg, bg = c.volt, bold = true },
+	MiniJump = { fg = c.bg, bg = c.volt, bold = true },
+	MiniSurround = { fg = c.bg, bg = c.cyan, bold = true },
+	MiniNotifyNormal = { fg = c.fg, bg = c.panel },
+	MiniNotifyBorder = { fg = c.cyan, bg = c.panel },
+	MiniNotifyTitle = { fg = c.bg, bg = c.volt, bold = true }, -- Fixed: dark text on volt
+
+    -- Mini.diff
+	MiniDiffSignAdd = { fg = c.volt_syn, bg = c.bg },
+	MiniDiffSignChange = { fg = c.cyan_syn, bg = c.bg },
+	MiniDiffSignDelete = { fg = c.signal, bg = c.bg },
+	MiniDiffOverAdd = { bg = c.diff_add },
+	MiniDiffOverChange = { bg = c.diff_change },
+	MiniDiffOverContext = { bg = c.bg_alt },
+	MiniDiffOverDelete = { fg = c.signal_syn, bg = c.diff_delete },
 
 	-- Native Completion (Pmenu) & Wildmenu
 	Pmenu = { fg = c.fg, bg = c.panel },
@@ -140,17 +200,6 @@ local groups = {
 	DiagnosticUnderlineWarn = { sp = c.amber, undercurl = true },
 	DiagnosticUnderlineInfo = { sp = c.cyan, undercurl = true },
 	DiagnosticUnderlineHint = { sp = c.violet_syn, undercurl = true },
-
-	-- Mini.nvim (clue, jump, surround)
-	MiniClueBorder = { fg = c.border, bg = c.panel },
-	MiniClueDescGroup = { fg = c.cyan_syn, bold = true },
-	MiniClueDescSingle = { fg = c.fg },
-	MiniClueNextKey = { fg = c.volt, bold = true },
-	MiniClueNextKeyWithPostkeys = { fg = c.signal_syn, bold = true },
-	MiniClueSeparator = { fg = c.muted },
-	MiniClueTitle = { fg = c.bg, bg = c.volt, bold = true },
-	MiniJump = { fg = c.bg, bg = c.volt, bold = true },
-	MiniSurround = { fg = c.bg, bg = c.cyan, bold = true },
 
 	-- Orgmode (~/orgfiles/)
 	["@org.headline.level1"] = { fg = c.volt, bold = true },
@@ -272,10 +321,22 @@ end
 
 -- Embedded Terminal ANSI Palette
 local ansi = {
-	c.bg_alt, c.signal, c.volt_syn, c.amber_syn,
-	c.steel, c.violet_syn, c.cyan_syn, c.fg,
-	c.muted, c.signal_syn, c.volt, c.amber,
-	c.cyan, c.violet, c.cyan, c.fg_bright,
+	c.bg_alt,
+	c.signal,
+	c.volt_syn,
+	c.amber_syn,
+	c.steel,
+	c.violet_syn,
+	c.cyan_syn,
+	c.fg,
+	c.muted,
+	c.signal_syn,
+	c.volt,
+	c.amber,
+	c.cyan,
+	c.violet,
+	c.cyan,
+	c.fg_bright,
 }
 for i, hex in ipairs(ansi) do
 	vim.g["terminal_color_" .. (i - 1)] = hex
