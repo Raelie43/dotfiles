@@ -1,4 +1,4 @@
-;;; init.el --- Marathon Emacs 30+ (C/C++ & Org Config) -*- lexical-binding: t; -*-
+;;; init.el --- Marathon Emacs 30+ (Emacs-Centric Systems & Web Config) -*- lexical-binding: t; -*-
 
 ;; ========================================================================== ;;
 ;; ==                 1. CORE, PERFORMANCE & OS PARITY                     == ;;
@@ -54,23 +54,34 @@
  scroll-margin 4
  scroll-conservatively 101
  auto-window-vscroll nil
- display-line-numbers-type 'relative
+ display-line-numbers-type t
  display-line-numbers-width-start t
  window-divider-default-places t
  window-divider-default-right-width 1
- window-divider-default-bottom-width 1)
+ window-divider-default-bottom-width 1
+ repeat-exit-timeout 3)
 
 (when (eq system-type 'windows-nt)
   (setq w32-pipe-read-delay 0
         w32-pipe-buffer-size (* 64 1024)
         w32-get-true-file-attributes nil
         w32-use-native-image-API t
+        find-program "C:/PROGRA~1/Git/usr/bin/find.exe"
         explicit-shell-file-name (or (executable-find "pwsh") "powershell.exe")
         ls-lisp-dirs-first t))
 
-(dolist (mode '(global-hl-line-mode electric-pair-mode recentf-mode
-                savehist-mode save-place-mode global-auto-revert-mode
-                global-so-long-mode window-divider-mode))
+(dolist (mode '(global-hl-line-mode
+                electric-pair-mode
+                delete-selection-mode
+                repeat-mode
+                winner-mode
+                recentf-mode
+                savehist-mode
+                save-place-mode
+                global-auto-revert-mode
+                global-so-long-mode
+                window-divider-mode
+                pixel-scroll-precision-mode))
   (funcall mode 1))
 
 (set-fringe-mode 4)
@@ -91,50 +102,19 @@
 ;; ==               3. THEME & ZERO-ALLOCATION MODE-LINE                   == ;;
 ;; ========================================================================== ;;
 
-;; Tip: Move your `deftheme marathon` block into `~/.emacs.d/marathon-theme.el`
-;; and load it with `(load-theme 'marathon t)` to keep init.el focused.
 (load-theme 'marathon t)
 
-(defconst marathon--ml-badges
-  `((normal   . (,(propertize "▌ NORMAL "  'face 'marathon-ml-normal)  . marathon-ml-normal))
-    (insert   . (,(propertize "▌ INSERT "  'face 'marathon-ml-insert)  . marathon-ml-insert))
-    (visual   . (,(propertize "▌ VISUAL "  'face 'marathon-ml-visual)  . marathon-ml-visual))
-    (replace  . (,(propertize "▌ REPLACE " 'face 'marathon-ml-replace) . marathon-ml-replace))
-    (operator . (,(propertize "▌ OP "      'face 'marathon-ml-other)   . marathon-ml-other))
-    (motion   . (,(propertize "▌ MOTION "  'face 'marathon-ml-other)   . marathon-ml-other))
-    (emacs    . (,(propertize "▌ EMACS "   'face 'marathon-ml-other)   . marathon-ml-other))))
-
+(defconst marathon--ml-rw-str     (propertize "▌ RW "     'face 'marathon-ml-normal))
+(defconst marathon--ml-ro-badge   (propertize "▌ RO "     'face 'marathon-ml-ro))
+(defconst marathon--ml-ovr-badge  (propertize "▌ OVR "    'face 'marathon-ml-replace))
 (defconst marathon--ml-rec-str    (propertize " ● REC "   'face 'marathon-ml-rec))
 (defconst marathon--ml-mod-str    (propertize "[MOD] "    'face 'marathon-ml-mod))
-(defconst marathon--ml-ro-str     (propertize "[RO] "     'face 'marathon-ml-ro))
 (defconst marathon--ml-narrow-str (propertize "[NARROW] " 'face 'marathon-ml-narrow))
 (defconst marathon--ml-buf-str    (propertize " %b "      'face 'marathon-ml-buf))
 (defconst marathon--ml-size-str   (propertize " %I "      'face 'marathon-ml-size))
-(defconst marathon--ml-lsp-str    (propertize " LSP "     'face 'marathon-ml-lsp))
-(defconst marathon--ml-ok-str     (propertize " SYS:OK "  'face 'marathon-ml-ok))
 
-(defvar-local marathon--ml-flymake-cache "")
-(defvar-local marathon--ml-lsp-cache "")
 (defvar-local marathon--ml-vc-cache "")
 (defvar-local marathon--ml-mode-cache "")
-
-(defun marathon--ml-update-flymake (&rest _)
-  (setq marathon--ml-flymake-cache
-        (if (bound-and-true-p flymake-mode)
-            (let ((err 0) (wrn 0))
-              (dolist (d (flymake-diagnostics))
-                (pcase (flymake-diagnostic-type d)
-                  (:error   (setq err (1+ err)))
-                  (:warning (setq wrn (1+ wrn)))))
-              (cond
-               ((> err 0) (propertize (format " E:%d W:%d " err wrn) 'face 'marathon-ml-err))
-               ((> wrn 0) (propertize (format " W:%d " wrn) 'face 'marathon-ml-wrn))
-               (t marathon--ml-ok-str)))
-          "")))
-
-(defun marathon--ml-update-lsp (&rest _)
-  (setq marathon--ml-lsp-cache
-        (if (and (fboundp 'eglot-managed-p) (eglot-managed-p)) marathon--ml-lsp-str "")))
 
 (defun marathon--ml-update-vc (&rest _)
   (setq marathon--ml-vc-cache
@@ -154,30 +134,27 @@
 (add-hook 'find-file-hook #'marathon--ml-update-vc)
 (add-hook 'after-save-hook #'marathon--ml-update-vc)
 (with-eval-after-load 'magit (add-hook 'magit-post-refresh-hook #'marathon--ml-update-vc))
-(with-eval-after-load 'eglot (add-hook 'eglot-managed-mode-hook #'marathon--ml-update-lsp))
-(with-eval-after-load 'flymake
-  (add-hook 'flymake-mode-hook #'marathon--ml-update-flymake)
-  (advice-add 'flymake--handle-report :after #'marathon--ml-update-flymake))
 
 (defun marathon-mode-line-render ()
-  "O(1) HUD mode-line renderer."
+  "O(1) HUD mode-line renderer using native Emacs buffer states."
   (if (mode-line-window-selected-p)
-      (let* ((state (if (bound-and-true-p evil-mode) evil-state 'emacs))
-             (entry (or (assq state marathon--ml-badges) (assq 'emacs marathon--ml-badges))))
+      (let ((state-badge (cond (buffer-read-only marathon--ml-ro-badge)
+                               (overwrite-mode   marathon--ml-ovr-badge)
+                               (t                marathon--ml-rw-str)))
+            (pos-face    (cond (buffer-read-only 'marathon-ml-ro)
+                               (overwrite-mode   'marathon-ml-replace)
+                               (t                'marathon-ml-normal))))
         (list
-         (cadr entry)
+         state-badge
          (if defining-kbd-macro marathon--ml-rec-str "")
          marathon--ml-vc-cache
          marathon--ml-buf-str
          (if (buffer-modified-p) marathon--ml-mod-str "")
-         (if buffer-read-only marathon--ml-ro-str "")
          (if (buffer-narrowed-p) marathon--ml-narrow-str "")
          'mode-line-format-right-align
-         marathon--ml-lsp-cache
-         marathon--ml-flymake-cache
          marathon--ml-mode-cache
          marathon--ml-size-str
-         (propertize " %l:%c // %p " 'face (cddr entry))))
+         (propertize " %l:%c // %p " 'face pos-face)))
     (list
      (propertize " ░ %b " 'face 'marathon-ml-inactive)
      'mode-line-format-right-align
@@ -186,7 +163,52 @@
 (setq-default mode-line-format '((:eval (marathon-mode-line-render))))
 
 ;; ========================================================================== ;;
-;; ==             4. COMPLETION & WHICH-KEY                                == ;;
+;; ==                  4. MODERN EMACS ERGONOMICS                          == ;;
+;; ========================================================================== ;;
+
+;; Native friction-reducers
+(global-set-key (kbd "C-/") #'undo-only)
+(global-set-key (kbd "C-?") #'undo-redo)
+(global-set-key (kbd "C-x k") #'kill-current-buffer)
+(global-set-key (kbd "M-z") #'zap-up-to-char)
+(global-set-key (kbd "C-c d") #'duplicate-dwim)
+
+(use-package vundo
+  :bind ("C-x u" . vundo)
+  :custom
+  (vundo-glyph-alist vundo-unicode-symbols))
+
+(use-package undo-fu-session
+  :demand t
+  :config (undo-fu-session-global-mode 1))
+
+(use-package avy
+  :bind (("M-j"   . avy-goto-char-timer)
+         ("M-g l" . avy-goto-line))
+  :custom
+  (avy-background t)
+  (avy-style 'at-full)
+  (avy-timeout-seconds 0.3))
+
+(use-package ace-window
+  :bind ("M-o" . ace-window)
+  :custom
+  (aw-keys '(?a ?s ?d ?f ?g ?h ?j ?k ?l))
+  (aw-dispatch-always nil))
+
+(use-package expreg
+  :bind (("C-=" . expreg-expand)
+         ("C--" . expreg-contract)))
+
+(use-package whole-line-or-region
+  :demand t
+  :config (whole-line-or-region-global-mode 1))
+
+(use-package iedit
+  :bind ("C-c i" . iedit-mode))
+
+;; ========================================================================== ;;
+;; ==             5. COMPLETION, EMBARK & WHICH-KEY                        == ;;
 ;; ========================================================================== ;;
 
 (use-package which-key
@@ -204,9 +226,7 @@
   (completion-styles '(orderless basic))
   (completion-category-defaults nil)
   (completion-category-overrides
-   '((file (styles partial-completion))
-     (eglot (styles orderless))
-     (eglot-capf (styles orderless)))))
+   '((file (styles partial-completion)))))
 
 (use-package vertico
   :demand t
@@ -215,9 +235,7 @@
   (vertico-cycle t)
   :bind (:map vertico-map
               ("C-n" . vertico-next)
-              ("C-p" . vertico-previous)
-              ("C-j" . vertico-next)
-              ("C-k" . vertico-previous))
+              ("C-p" . vertico-previous))
   :config (vertico-mode 1))
 
 (use-package marginalia
@@ -225,8 +243,28 @@
   :config (marginalia-mode 1))
 
 (use-package consult
-  :commands (consult-buffer consult-ripgrep consult-line consult-imenu consult-flymake consult-recent-file)
-  :custom (consult-narrow-key "<"))
+  :bind (("C-x b"   . consult-buffer)
+         ("C-x 4 b" . consult-buffer-other-window)
+         ("C-x p b" . consult-project-buffer)
+         ("M-y"     . consult-yank-pop)
+         ("M-g g"   . consult-goto-line)
+         ("M-g i"   . consult-imenu)
+         ("M-s l"   . consult-line)
+         ("M-s r"   . consult-ripgrep)
+         ("C-c r"   . consult-recent-file))
+  :custom
+  (consult-narrow-key "<"))
+
+(use-package embark
+  :bind (("C-."   . embark-act)
+         ("C-;"   . embark-dwim)
+         ("C-h B" . embark-bindings))
+  :init
+  (setq prefix-help-command #'embark-prefix-help-command))
+
+(use-package embark-consult
+  :after (embark consult)
+  :hook (embark-collect-mode . consult-preview-at-point-mode))
 
 (setq tab-always-indent 'complete)
 
@@ -247,8 +285,7 @@
               ("C-p"   . corfu-previous)
               ("M-SPC" . corfu-insert-separator)
               ("TAB"   . corfu-insert)
-              ("RET"   . corfu-insert)
-              ("C-y"   . corfu-insert))
+              ("RET"   . corfu-insert))
   :config
   (global-corfu-mode 1)
   (corfu-history-mode 1)
@@ -258,12 +295,10 @@
   :init
   (add-hook 'completion-at-point-functions #'cape-dabbrev 90)
   (add-hook 'completion-at-point-functions #'cape-elisp-block 90)
-  (add-hook 'completion-at-point-functions #'cape-file 90)
-  :config
-  (advice-add 'eglot-completion-at-point :around #'cape-wrap-buster))
+  (add-hook 'completion-at-point-functions #'cape-file 90))
 
 ;; ========================================================================== ;;
-;; ==           5. C/C++ SYSTEMS WORKFLOW & TOOLS                          == ;;
+;; ==       6. LANGUAGES, TREE-SITTER, EGLOT & FORMATTING                  == ;;
 ;; ========================================================================== ;;
 
 (when (executable-find "rg")
@@ -271,6 +306,8 @@
 
 (use-package compile
   :ensure nil
+  :bind (("C-c c" . project-compile)
+         ("C-c C" . compile))
   :custom
   (compilation-scroll-output 'first-error)
   (compilation-always-kill t)
@@ -283,10 +320,6 @@
   (require 'ansi-color)
   (add-hook 'compilation-filter-hook #'ansi-color-compilation-filter))
 
-(use-package flymake
-  :ensure nil
-  :custom (flymake-show-diagnostics-at-end-of-line nil))
-
 (use-package eldoc
   :ensure nil
   :custom
@@ -295,25 +328,15 @@
   (eldoc-echo-area-use-multiline-p nil))
 
 (use-package eldoc-box
-  :commands (eldoc-box-help-at-point)
+  :bind ("C-c h" . eldoc-box-help-at-point)
   :custom
   (eldoc-box-clear-with-C-g t)
   (eldoc-box-max-pixel-width 650)
   (eldoc-box-max-pixel-height 450))
 
-(use-package eglot
-  :ensure nil
-  :custom
-  (eglot-autoshutdown t)
-  (eglot-sync-connect nil)
-  (eglot-send-changes-idle-time 0.2)
-  (eglot-events-buffer-config '(:size 0 :format full))
-  (eglot-extend-to-xref t)
-  :config
-  (fset #'jsonrpc--log-event #'ignore))
-
 (use-package dired
   :ensure nil
+  :bind ("C-x C-j" . dired-jump)
   :custom
   (dired-dwim-target t)
   (dired-kill-when-opening-new-dired-buffer t)
@@ -321,35 +344,104 @@
   :hook (dired-mode . dired-hide-details-mode))
 
 (use-package magit
-  :commands (magit-status magit-dispatch magit-file-dispatch))
+  :bind ("C-x g" . magit-status))
 
-;; Tree-sitter: C & C++ only
+;; Tree-sitter grammars & remapping
 (setq treesit-font-lock-level 4
-      major-mode-remap-alist '((c-mode . c-ts-mode)
-                               (c++-mode . c++-ts-mode)))
+      major-mode-remap-alist '((c-mode          . c-ts-mode)
+                               (c++-mode        . c++-ts-mode)
+                               (c-or-c++-mode   . c-or-c++-ts-mode)
+                               (html-mode       . html-ts-mode)
+                               (mhtml-mode      . html-ts-mode)
+                               (css-mode        . css-ts-mode)
+                               (javascript-mode . js-ts-mode)
+                               (js-mode         . js-ts-mode)
+                               (js-json-mode    . json-ts-mode)))
 
 (with-eval-after-load 'treesit
-  (dolist (grammar '((c   "https://github.com/tree-sitter/tree-sitter-c")
-                     (cpp "https://github.com/tree-sitter/tree-sitter-cpp")))
+  (dolist (grammar '((c          "https://github.com/tree-sitter/tree-sitter-c")
+                     (cpp        "https://github.com/tree-sitter/tree-sitter-cpp")
+                     (odin       "https://github.com/tree-sitter-grammars/tree-sitter-odin")
+                     (html       "https://github.com/tree-sitter/tree-sitter-html")
+                     (css        "https://github.com/tree-sitter/tree-sitter-css")
+                     (javascript "https://github.com/tree-sitter/tree-sitter-javascript")
+                     (json       "https://github.com/tree-sitter/tree-sitter-json")))
     (add-to-list 'treesit-language-source-alist grammar)))
 
+;; Eglot (LSP)
+(use-package eglot
+  :ensure nil
+  :hook ((c-ts-mode    . eglot-ensure)
+         (c++-ts-mode  . eglot-ensure)
+         (odin-ts-mode . eglot-ensure)
+         (html-ts-mode . eglot-ensure)
+         (css-ts-mode  . eglot-ensure)
+         (js-ts-mode   . eglot-ensure))
+  :custom
+  (eglot-autoshutdown t)
+  (eglot-events-buffer-config '(:size 0 :format full))
+  :config
+  (add-to-list 'eglot-server-programs
+               '((c-ts-mode c++-ts-mode)
+                 . ("clangd" "--background-index" "--clang-tidy"))))
+
+;; C & C++
 (use-package c-ts-mode
   :ensure nil
   :mode "\\.[ch]\\'"
   :custom
   (c-ts-mode-indent-style 'k&r)
-  (c-ts-mode-indent-offset 4)
-  :hook
-  ((c-ts-mode c++-ts-mode) . eglot-ensure))
+  (c-ts-mode-indent-offset 4))
+
+;; Odin (installed via Emacs 30 native :vc)
+(use-package odin-ts-mode
+  :vc (:url "https://github.com/Sampie159/odin-ts-mode")
+  :mode "\\.odin\\'")
+
+;; HTML / CSS / JS Web Setup
+(use-package html-ts-mode
+  :ensure nil
+  :mode "\\.html?\\'")
+
+(use-package css-ts-mode
+  :ensure nil
+  :mode "\\.css\\'"
+  :custom
+  (css-indent-offset 2))
+
+(use-package js-ts-mode
+  :ensure nil
+  :mode "\\.[cm]?js\\'"
+  :custom
+  (js-indent-level 2))
+
+(use-package emmet-mode
+  :hook ((html-ts-mode . emmet-mode)
+         (css-ts-mode  . emmet-mode)))
+
+(use-package rainbow-mode
+  :hook ((css-ts-mode  . rainbow-mode)
+         (html-ts-mode . rainbow-mode)))
+
+;; Async formatting on save (clang-format, odinfmt, prettier)
+(use-package apheleia
+  :demand t
+  :config
+  (setf (alist-get 'odinfmt apheleia-formatters) '("odinfmt" "-stdin"))
+  (add-to-list 'apheleia-mode-alist '(odin-ts-mode . odinfmt))
+  (apheleia-global-mode 1))
 
 ;; ========================================================================== ;;
-;; ==             6. ORG, AGENDA, CALENDAR & WRITING                       == ;;
+;; ==             7. ORG, AGENDA, CALENDAR & WRITING                       == ;;
 ;; ========================================================================== ;;
 
 (defconst marathon-org-dir (expand-file-name "~/orgfiles/"))
 
 (use-package org
   :ensure nil
+  :bind (("C-c o a" . org-agenda)
+         ("C-c o c" . org-capture)
+         ("C-c o l" . org-store-link))
   :custom
   (org-directory marathon-org-dir)
   (org-agenda-files (list marathon-org-dir))
@@ -380,7 +472,7 @@
 
 (use-package calendar
   :ensure nil
-  :commands (calendar)
+  :bind ("C-c o C" . calendar)
   :custom
   (calendar-week-start-day 1)
   (calendar-date-style 'european))
@@ -403,141 +495,13 @@
     (kill-local-variable 'global-hl-line-mode)
     (hl-line-mode 1)))
 
+(global-set-key (kbd "C-c z") #'marathon-toggle-zen)
+(global-set-key (kbd "C-c e") (lambda () (interactive) (find-file user-init-file)))
+(global-set-key (kbd "C-c R") (lambda () (interactive) (load-file user-init-file)))
+
 ;; ========================================================================== ;;
-;; ==                     7. EVIL & KEYBINDINGS                            == ;;
+;; ==                         8. EXTRAS                                    == ;;
 ;; ========================================================================== ;;
-
-(use-package evil
-  :demand t
-  :init
-  (setq evil-want-integration t
-        evil-want-keybinding nil
-        evil-want-C-u-scroll t
-        evil-want-Y-yank-to-eol t
-        evil-split-window-below t
-        evil-vsplit-window-right t
-        evil-undo-system 'undo-redo
-        evil-search-module 'evil-search
-        evil-respect-visual-line-mode t)
-  :config
-  (evil-mode 1)
-  (evil-set-leader '(normal visual motion) (kbd "SPC"))
-
-  (define-key evil-insert-state-map (kbd "C-n") nil)
-  (define-key evil-insert-state-map (kbd "C-p") nil)
-  (define-key evil-insert-state-map (kbd "C-SPC") #'completion-at-point)
-
-  (evil-define-key 'normal 'global
-    (kbd "-")  #'dired-jump
-    (kbd "K")  #'eldoc-box-help-at-point
-    (kbd "]e") #'next-error
-    (kbd "[e") #'previous-error
-    (kbd "]d") #'flymake-goto-next-error
-    (kbd "[d") #'flymake-goto-prev-error)
-
-  (let ((leader-maps
-         '(("<leader>SPC" . execute-extended-command)
-           ("<leader>."   . find-file)
-           ("<leader>,"   . consult-buffer)
-           ("<leader>`"   . evil-switch-to-windows-last-buffer)
-           ;; Buffers
-           ("<leader>bb"  . consult-buffer)
-           ("<leader>bc"  . kill-current-buffer)
-           ;; Compile
-           ("<leader>cc"  . project-compile)
-           ("<leader>cC"  . compile)
-           ("<leader>cr"  . recompile)
-           ("<leader>ck"  . kill-compilation)
-           ("<leader>xx"  . first-error)
-           ;; LSP
-           ("<leader>la"  . eglot-code-actions)
-           ("<leader>lr"  . eglot-rename)
-           ("<leader>lf"  . eglot-format)
-           ("<leader>ld"  . consult-flymake)
-           ;; Find
-           ("<leader>ff"  . project-find-file)
-           ("<leader>fg"  . consult-ripgrep)
-           ("<leader>fr"  . consult-recent-file)
-           ("<leader>fi"  . consult-imenu)
-           ("<leader>fl"  . consult-line)
-           ;; Git
-           ("<leader>gm"  . magit-status)
-           ;; Windows
-           ("<leader>wv"  . split-window-right)
-           ("<leader>ws"  . split-window-below)
-           ("<leader>wd"  . delete-window)
-           ("<leader>wo"  . delete-other-windows)
-           ("<leader>w="  . balance-windows)
-           ("<leader>wh"  . evil-window-left)
-           ("<leader>wj"  . evil-window-down)
-           ("<leader>wk"  . evil-window-up)
-           ("<leader>wl"  . evil-window-right)
-           ;; Help
-           ("<leader>hk"  . describe-key)
-           ("<leader>hf"  . describe-function)
-           ("<leader>hv"  . describe-variable)
-           ("<leader>hm"  . describe-mode)
-           ("<leader>hi"  . info)
-           ("<leader>hb"  . describe-bindings)
-           ;; Org & Calendar
-           ("<leader>oa"  . org-agenda)
-           ("<leader>oc"  . org-capture)
-           ("<leader>ol"  . org-store-link)
-           ("<leader>oe"  . org-export-dispatch)
-           ("<leader>oC"  . calendar)
-           ;; UI & Quit
-           ("<leader>uz"  . marathon-toggle-zen)
-           ("<leader>ss"  . flyspell-mode)
-           ("<leader>qq"  . save-buffers-kill-terminal))))
-    (dolist (bind leader-maps)
-      (evil-define-key '(normal motion) 'global (kbd (car bind)) (cdr bind))))
-
-  (evil-define-key '(normal motion) 'global
-    (kbd "<leader>fe") (lambda () (interactive) (find-file user-init-file))
-    (kbd "<leader>fR") (lambda () (interactive) (load-file user-init-file)))
-
-  (which-key-add-key-based-replacements
-    "SPC b" "Buffers"  "SPC c" "Compile"  "SPC f" "Find"
-    "SPC g" "Git"      "SPC h" "Help"     "SPC l" "LSP"
-    "SPC o" "Org"      "SPC q" "Quit"     "SPC s" "Spell"
-    "SPC u" "UI"       "SPC w" "Windows"  "SPC x" "Errors"))
-
-(use-package evil-collection
-  :after evil
-  :demand t
-  :custom
-  (evil-collection-key-blacklist '("SPC"))
-  (evil-collection-setup-minibuffer nil)
-  :config (evil-collection-init))
-
-(use-package evil-surround
-  :after evil
-  :demand t
-  :config (global-evil-surround-mode 1))
-
-(use-package evil-commentary
-  :after evil
-  :demand t
-  :config (evil-commentary-mode 1))
-
-(use-package avy
-  :commands (avy-goto-char-timer avy-goto-line)
-  :custom
-  (avy-background t)
-  (avy-style 'at-full)
-  (avy-timeout-seconds 0.3)
-  :init
-  (with-eval-after-load 'evil
-    (evil-define-key '(normal visual motion) 'global
-      (kbd "gs") #'avy-goto-char-timer
-      (kbd "gl") #'avy-goto-line)))
-
-(use-package embark
-  :commands (embark-act embark-dwim embark-bindings)
-  :init (setq prefix-help-command #'embark-prefix-help-command)
-  :bind (("C-." . embark-act)
-         ("C-;" . embark-dwim)
-         ("C-h B" . embark-bindings)))
 
 (use-package circe
   :commands (circe circe-network-connect))
