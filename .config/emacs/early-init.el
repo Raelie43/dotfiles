@@ -31,16 +31,16 @@
       package-native-compile t
       native-comp-async-report-warnings-errors 'silent)
 
-;; 3. Strip UI chrome and paint Marathon dark background before frame creation
+;; 3. Strip UI chrome and paint Vellum paper background before frame creation
 (setq default-frame-alist
-      '((background-color . "#101214")
-        (foreground-color . "#EAECEF")
-        (cursor-color . "#C8FF00")
+      '((background-color . "#D6CCB8")
+        (foreground-color . "#1E1C19")
+        (cursor-color . "#961D16")
         (menu-bar-lines . 0)
         (tool-bar-lines . 0)
         (vertical-scroll-bars . nil)
         (horizontal-scroll-bars . nil)
-        (internal-border-width . 0)))
+        (internal-border-width . 0))) ; bump to 10-12 if you want a page margin
 
 (setq tool-bar-mode nil
       menu-bar-mode nil

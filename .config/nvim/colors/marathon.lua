@@ -7,7 +7,7 @@ vim.g.colors_name = "marathon"
 vim.o.background = "dark"
 
 local c = {
-	-- Matte Obsidian Surfaces (Graphic Realism chassis)
+	-- Matte Obsidian Surfaces
 	bg = "#0B0D0F",
 	panel = "#111418",
 	bg_alt = "#161B22",
@@ -15,26 +15,26 @@ local c = {
 	border = "#2D3643",
 	sel_bg = "#202E3D",
 
-	-- Clinical Neutrals (stepped luminance ladder for long reading)
+	-- Clinical Neutrals
 	fg = "#E0E6EE",
 	fg_bright = "#F5F8FC",
 	fg_dim = "#AEBAC9",
 	muted = "#748194",
 
-	-- Pure Marathon UI Neons (reserved for UI badges, cursors, alerts)
+	-- Pure Marathon UI Neons
 	volt = "#C2FE0B",
 	cyan = "#01FFFF",
 	signal = "#FF0D1A",
 	violet = "#5300FF",
 	amber = "#FFD000",
 
-	-- Calibrated Syntax Accents (Option A: balanced chroma, zero peach/mud)
-	volt_syn = "#9BD14B", -- Strings, raw code, added diffs
-	cyan_syn = "#4CC9F5", -- Functions, links, modified diffs
-	violet_syn = "#A993F5", -- Keywords, control flow, storage qualifiers
-	steel = "#86ABC9", -- Structs, types, modules
-	amber_syn = "#E8C547", -- Numbers, constants, booleans, attributes
-	signal_syn = "#F2546A", -- Returns, macros, exceptions, escapes, removals
+	-- Calibrated Syntax Accents
+	volt_syn = "#9BD14B",
+	cyan_syn = "#4CC9F5",
+	violet_syn = "#A993F5",
+	steel = "#86ABC9",
+	amber_syn = "#E8C547",
+	signal_syn = "#F2546A",
 
 	-- Subtle Diff & Diagnostic Tints
 	diff_add = "#142615",
@@ -46,7 +46,7 @@ local c = {
 local set = vim.api.nvim_set_hl
 
 local groups = {
-	-- Core UI
+	-- Core UI (also used by dir.lua, Undotree, and ui2)
 	Normal = { fg = c.fg, bg = c.bg },
 	NormalNC = { fg = c.fg, bg = c.bg },
 	NormalFloat = { fg = c.fg, bg = c.panel },
@@ -87,7 +87,7 @@ local groups = {
 	ErrorMsg = { fg = c.signal, bold = true },
 	TermCursor = { fg = c.bg, bg = c.volt },
 
-	-- Statusline, Winbar & Tabline (also feeds tabnv/lualine defaults)
+	-- Statusline, Winbar & Tabline
 	StatusLine = { fg = c.fg, bg = c.panel },
 	StatusLineNC = { fg = c.muted, bg = c.bg_alt },
 	StatusLineTerm = { fg = c.fg, bg = c.panel },
@@ -98,7 +98,7 @@ local groups = {
 	TabLineSel = { fg = c.bg, bg = c.volt, bold = true },
 	TabLineFill = { bg = c.bg_alt },
 
-	-- Native Completion (Pmenu) & Wildmenu
+	-- Native Completion (0.12+ autocomplete) & Wildmenu
 	Pmenu = { fg = c.fg, bg = c.panel },
 	PmenuSel = { fg = c.bg, bg = c.volt, bold = true },
 	PmenuKind = { fg = c.steel, bg = c.panel },
@@ -111,7 +111,7 @@ local groups = {
 	PmenuMatchSel = { fg = c.bg, bg = c.volt, bold = true, underline = true },
 	WildMenu = { fg = c.bg, bg = c.volt, bold = true },
 
-	-- Quickfix & Netrw
+	-- Quickfix
 	QuickFixLine = { fg = c.fg_bright, bg = c.sel_bg, bold = true },
 	qfFileName = { fg = c.cyan_syn, bold = true },
 	qfLineNr = { fg = c.amber_syn },
@@ -120,14 +120,6 @@ local groups = {
 	qfWarning = { fg = c.amber, bold = true },
 	qfInfo = { fg = c.cyan },
 	qfNote = { fg = c.volt },
-	netrwDir = { link = "Directory" },
-	netrwClassify = { fg = c.muted },
-	netrwPlain = { fg = c.fg },
-	netrwExe = { fg = c.volt_syn },
-	netrwSymLink = { fg = c.violet_syn },
-	netrwLink = { fg = c.muted },
-	netrwTreeBar = { fg = c.border },
-	netrwMarkFile = { fg = c.bg, bg = c.volt, bold = true },
 
 	-- Native Diagnostics & LSP UI
 	DiagnosticError = { fg = c.signal },
@@ -145,11 +137,6 @@ local groups = {
 	DiagnosticFloatingInfo = { fg = c.cyan_syn, bg = c.panel },
 	DiagnosticFloatingHint = { fg = c.violet_syn, bg = c.panel },
 	DiagnosticFloatingOk = { fg = c.volt_syn, bg = c.panel },
-	DiagnosticVirtualTextError = { fg = c.signal_syn, bg = c.diff_delete, italic = true },
-	DiagnosticVirtualTextWarn = { fg = c.amber_syn, bg = c.bg_alt, italic = true },
-	DiagnosticVirtualTextInfo = { fg = c.cyan_syn, bg = c.diff_change, italic = true },
-	DiagnosticVirtualTextHint = { fg = c.violet_syn, bg = c.bg_alt, italic = true },
-	DiagnosticVirtualTextOk = { fg = c.volt_syn, bg = c.diff_add, italic = true },
 	DiagnosticUnderlineError = { sp = c.signal, undercurl = true },
 	DiagnosticUnderlineWarn = { sp = c.amber, undercurl = true },
 	DiagnosticUnderlineInfo = { sp = c.cyan, undercurl = true },
@@ -161,136 +148,6 @@ local groups = {
 	LspInlayHint = { fg = c.muted, bg = c.bg_alt, italic = true },
 	LspCodeLens = { fg = c.muted, italic = true },
 	LspCodeLensSeparator = { fg = c.border },
-
-	-- Flash.nvim
-	FlashBackdrop = { fg = c.muted },
-	FlashMatch = { fg = c.fg_bright, bg = c.sel_bg, bold = true },
-	FlashCurrent = { fg = c.bg, bg = c.cyan, bold = true },
-	FlashLabel = { fg = c.bg, bg = c.volt, bold = true },
-	FlashPrompt = { fg = c.fg_bright, bg = c.panel },
-	FlashPromptIcon = { fg = c.volt, bg = c.panel },
-	FlashCursor = { reverse = true },
-
-	-- Snacks.nvim (picker, input, indent, notifier)
-	SnacksPickerNormal = { fg = c.fg, bg = c.panel },
-	SnacksPickerBorder = { fg = c.border, bg = c.panel },
-	SnacksPickerTitle = { fg = c.bg, bg = c.volt, bold = true },
-	SnacksPickerPrompt = { fg = c.volt, bg = c.bg_alt, bold = true },
-	SnacksPickerInput = { fg = c.fg_bright, bg = c.bg_alt },
-	SnacksPickerInputBorder = { fg = c.cyan, bg = c.bg_alt },
-	SnacksPickerInputTitle = { fg = c.bg, bg = c.cyan, bold = true },
-	SnacksPickerList = { fg = c.fg, bg = c.panel },
-	SnacksPickerListBorder = { fg = c.border, bg = c.panel },
-	SnacksPickerListCursorLine = { bg = c.sel_bg, bold = true },
-	SnacksPickerPreview = { fg = c.fg, bg = c.bg },
-	SnacksPickerPreviewBorder = { fg = c.border, bg = c.bg },
-	SnacksPickerPreviewTitle = { fg = c.bg, bg = c.steel, bold = true },
-	SnacksPickerMatch = { fg = c.volt, bold = true },
-	SnacksPickerSelected = { fg = c.cyan, bold = true },
-	SnacksPickerDir = { fg = c.muted },
-	SnacksPickerFile = { fg = c.fg },
-	SnacksPickerGitStatusAdded = { fg = c.volt_syn },
-	SnacksPickerGitStatusModified = { fg = c.cyan_syn },
-	SnacksPickerGitStatusDeleted = { fg = c.signal_syn },
-	SnacksPickerGitStatusUntracked = { fg = c.amber_syn },
-	SnacksPickerGitStatusRenamed = { fg = c.violet_syn },
-	SnacksPickerGitStatusIgnored = { fg = c.muted },
-	SnacksInputNormal = { fg = c.fg_bright, bg = c.panel },
-	SnacksInputBorder = { fg = c.cyan, bg = c.panel },
-	SnacksInputTitle = { fg = c.bg, bg = c.cyan, bold = true },
-	SnacksInputIcon = { fg = c.volt, bg = c.panel },
-	SnacksInputPrompt = { fg = c.volt, bg = c.panel, bold = true },
-	SnacksIndent = { fg = c.surface },
-	SnacksIndentScope = { fg = c.border },
-	SnacksNotifierInfo = { fg = c.fg, bg = c.panel },
-	SnacksNotifierWarn = { fg = c.fg, bg = c.panel },
-	SnacksNotifierError = { fg = c.fg, bg = c.panel },
-	SnacksNotifierDebug = { fg = c.fg_dim, bg = c.panel },
-	SnacksNotifierTrace = { fg = c.fg_dim, bg = c.panel },
-	SnacksNotifierBorderInfo = { fg = c.cyan, bg = c.panel },
-	SnacksNotifierBorderWarn = { fg = c.amber, bg = c.panel },
-	SnacksNotifierBorderError = { fg = c.signal, bg = c.panel },
-	SnacksNotifierBorderDebug = { fg = c.muted, bg = c.panel },
-	SnacksNotifierBorderTrace = { fg = c.violet_syn, bg = c.panel },
-	SnacksNotifierIconInfo = { fg = c.cyan },
-	SnacksNotifierIconWarn = { fg = c.amber },
-	SnacksNotifierIconError = { fg = c.signal },
-	SnacksNotifierIconDebug = { fg = c.muted },
-	SnacksNotifierIconTrace = { fg = c.violet_syn },
-	SnacksNotifierTitleInfo = { fg = c.cyan, bold = true },
-	SnacksNotifierTitleWarn = { fg = c.amber, bold = true },
-	SnacksNotifierTitleError = { fg = c.signal, bold = true },
-	SnacksNotifierTitleDebug = { fg = c.muted, bold = true },
-	SnacksNotifierTitleTrace = { fg = c.violet_syn, bold = true },
-	SnacksNotifierFooterInfo = { fg = c.muted },
-	SnacksNotifierFooterWarn = { fg = c.muted },
-	SnacksNotifierFooterError = { fg = c.muted },
-
-	-- Which-key.nvim
-	WhichKey = { fg = c.volt, bold = true },
-	WhichKeyNormal = { fg = c.fg, bg = c.panel },
-	WhichKeyBorder = { fg = c.border, bg = c.panel },
-	WhichKeyTitle = { fg = c.bg, bg = c.volt, bold = true },
-	WhichKeyGroup = { fg = c.cyan_syn, bold = true },
-	WhichKeyDesc = { fg = c.fg },
-	WhichKeySeparator = { fg = c.muted },
-	WhichKeyValue = { fg = c.fg_dim },
-	WhichKeyIconAzure = { fg = c.steel },
-	WhichKeyIconBlue = { fg = c.steel },
-	WhichKeyIconCyan = { fg = c.cyan_syn },
-	WhichKeyIconGreen = { fg = c.volt_syn },
-	WhichKeyIconGrey = { fg = c.muted },
-	WhichKeyIconOrange = { fg = c.amber_syn },
-	WhichKeyIconPurple = { fg = c.violet_syn },
-	WhichKeyIconRed = { fg = c.signal_syn },
-	WhichKeyIconYellow = { fg = c.amber },
-
-	-- Blink.cmp (sel_bg keeps colored kind icons & match highlights readable)
-	BlinkCmpMenu = { fg = c.fg, bg = c.panel },
-	BlinkCmpMenuBorder = { fg = c.border, bg = c.panel },
-	BlinkCmpMenuSelection = { bg = c.sel_bg, bold = true },
-	BlinkCmpScrollBarThumb = { bg = c.cyan },
-	BlinkCmpScrollBarGutter = { bg = c.bg_alt },
-	BlinkCmpLabel = { fg = c.fg },
-	BlinkCmpLabelDeprecated = { fg = c.muted, strikethrough = true },
-	BlinkCmpLabelMatch = { fg = c.volt, bold = true },
-	BlinkCmpLabelDetail = { fg = c.muted },
-	BlinkCmpLabelDescription = { fg = c.fg_dim },
-	BlinkCmpSource = { fg = c.muted, italic = true },
-	BlinkCmpGhostText = { fg = c.muted, italic = true },
-	BlinkCmpDoc = { fg = c.fg, bg = c.panel },
-	BlinkCmpDocBorder = { fg = c.border, bg = c.panel },
-	BlinkCmpDocSeparator = { fg = c.border, bg = c.panel },
-	BlinkCmpDocCursorLine = { bg = c.sel_bg },
-	BlinkCmpSignatureHelp = { fg = c.fg, bg = c.panel },
-	BlinkCmpSignatureHelpBorder = { fg = c.cyan, bg = c.panel },
-	BlinkCmpSignatureHelpActiveParameter = { fg = c.bg, bg = c.volt, bold = true },
-	BlinkCmpKind = { fg = c.fg_dim },
-	BlinkCmpKindText = { fg = c.volt_syn },
-	BlinkCmpKindMethod = { fg = c.cyan_syn },
-	BlinkCmpKindFunction = { fg = c.cyan_syn },
-	BlinkCmpKindConstructor = { fg = c.steel },
-	BlinkCmpKindField = { fg = c.fg },
-	BlinkCmpKindVariable = { fg = c.fg },
-	BlinkCmpKindClass = { fg = c.steel },
-	BlinkCmpKindInterface = { fg = c.steel },
-	BlinkCmpKindModule = { fg = c.steel },
-	BlinkCmpKindProperty = { fg = c.fg },
-	BlinkCmpKindUnit = { fg = c.amber_syn },
-	BlinkCmpKindValue = { fg = c.amber_syn },
-	BlinkCmpKindEnum = { fg = c.steel },
-	BlinkCmpKindKeyword = { fg = c.violet_syn },
-	BlinkCmpKindSnippet = { fg = c.volt_syn },
-	BlinkCmpKindColor = { fg = c.amber_syn },
-	BlinkCmpKindFile = { fg = c.fg_dim },
-	BlinkCmpKindReference = { fg = c.cyan_syn },
-	BlinkCmpKindFolder = { fg = c.cyan_syn },
-	BlinkCmpKindEnumMember = { fg = c.amber_syn },
-	BlinkCmpKindConstant = { fg = c.amber_syn },
-	BlinkCmpKindStruct = { fg = c.steel },
-	BlinkCmpKindEvent = { fg = c.violet_syn },
-	BlinkCmpKindOperator = { fg = c.violet_syn },
-	BlinkCmpKindTypeParameter = { fg = c.steel },
 
 	-- Oil.nvim
 	OilDir = { fg = c.cyan_syn, bold = true },
@@ -313,23 +170,6 @@ local groups = {
 	OilPermissionWrite = { fg = c.signal_syn },
 	OilPermissionExecute = { fg = c.volt_syn },
 	OilPermissionNone = { fg = c.muted },
-
-	-- Gitsigns.nvim
-	GitSignsAdd = { fg = c.volt_syn, bg = c.bg },
-	GitSignsChange = { fg = c.cyan_syn, bg = c.bg },
-	GitSignsDelete = { fg = c.signal, bg = c.bg },
-	GitSignsTopdelete = { fg = c.signal, bg = c.bg },
-	GitSignsChangedelete = { fg = c.amber_syn, bg = c.bg },
-	GitSignsUntracked = { fg = c.muted, bg = c.bg },
-	GitSignsAddLn = { bg = c.diff_add },
-	GitSignsChangeLn = { bg = c.diff_change },
-	GitSignsDeleteLn = { bg = c.diff_delete },
-	GitSignsAddInline = { bg = c.diff_add, bold = true },
-	GitSignsChangeInline = { bg = c.diff_text, bold = true },
-	GitSignsDeleteInline = { bg = c.diff_delete, bold = true },
-	GitSignsAddPreview = { bg = c.diff_add },
-	GitSignsDeletePreview = { fg = c.signal_syn, bg = c.diff_delete },
-	GitSignsCurrentLineBlame = { fg = c.muted, italic = true },
 
 	-- Neogit
 	NeogitBranch = { fg = c.volt, bold = true },
@@ -374,7 +214,7 @@ local groups = {
 	NeogitGraphWhite = { fg = c.fg_bright },
 	NeogitGraphGray = { fg = c.muted },
 
-	-- Mini.icons (actively used by editing.lua / oil / snacks)
+	-- Mini.nvim (icons, statusline, pick, jump, surround, diff)
 	MiniIconsAzure = { fg = c.steel },
 	MiniIconsBlue = { fg = c.steel },
 	MiniIconsCyan = { fg = c.cyan_syn },
@@ -385,7 +225,6 @@ local groups = {
 	MiniIconsRed = { fg = c.signal_syn },
 	MiniIconsYellow = { fg = c.amber },
 
-	-- Legacy Mini modules kept so older setups still look coherent
 	MiniStatuslineModeNormal = { fg = c.bg, bg = c.volt, bold = true },
 	MiniStatuslineModeInsert = { fg = c.bg, bg = c.cyan, bold = true },
 	MiniStatuslineModeVisual = { fg = c.fg_bright, bg = c.violet, bold = true },
@@ -396,6 +235,7 @@ local groups = {
 	MiniStatuslineFilename = { fg = c.fg, bg = c.panel },
 	MiniStatuslineFileinfo = { fg = c.fg_dim, bg = c.surface },
 	MiniStatuslineInactive = { fg = c.muted, bg = c.bg_alt },
+
 	MiniPickNormal = { fg = c.fg, bg = c.panel },
 	MiniPickBorder = { fg = c.cyan, bg = c.panel },
 	MiniPickBorderBusy = { fg = c.amber, bg = c.panel },
@@ -411,27 +251,10 @@ local groups = {
 	MiniPickPreviewRegion = { bg = c.surface },
 	MiniPickIconDirectory = { fg = c.cyan_syn },
 	MiniPickIconFile = { fg = c.fg_dim },
-	MiniStarterHeader = { fg = c.volt, bold = true },
-	MiniStarterFooter = { fg = c.muted, italic = true },
-	MiniStarterSection = { fg = c.cyan_syn, bold = true },
-	MiniStarterItem = { fg = c.fg },
-	MiniStarterItemBullet = { fg = c.border },
-	MiniStarterItemPrefix = { fg = c.amber, bold = true },
-	MiniStarterQuery = { fg = c.bg, bg = c.volt, bold = true },
-	MiniStarterCurrent = { fg = c.fg_bright, bg = c.sel_bg, bold = true },
-	MiniStarterInactive = { fg = c.muted },
-	MiniClueBorder = { fg = c.border, bg = c.panel },
-	MiniClueDescGroup = { fg = c.cyan_syn, bold = true },
-	MiniClueDescSingle = { fg = c.fg },
-	MiniClueNextKey = { fg = c.volt, bold = true },
-	MiniClueNextKeyWithPostkeys = { fg = c.signal_syn, bold = true },
-	MiniClueSeparator = { fg = c.muted },
-	MiniClueTitle = { fg = c.bg, bg = c.volt, bold = true },
+
 	MiniJump = { fg = c.bg, bg = c.volt, bold = true },
 	MiniSurround = { fg = c.bg, bg = c.cyan, bold = true },
-	MiniNotifyNormal = { fg = c.fg, bg = c.panel },
-	MiniNotifyBorder = { fg = c.cyan, bg = c.panel },
-	MiniNotifyTitle = { fg = c.bg, bg = c.volt, bold = true },
+
 	MiniDiffSignAdd = { fg = c.volt_syn, bg = c.bg },
 	MiniDiffSignChange = { fg = c.cyan_syn, bg = c.bg },
 	MiniDiffSignDelete = { fg = c.signal, bg = c.bg },
@@ -440,7 +263,7 @@ local groups = {
 	MiniDiffOverContext = { bg = c.bg_alt },
 	MiniDiffOverDelete = { fg = c.signal_syn, bg = c.diff_delete },
 
-	-- Orgmode (~/orgfiles/)
+	-- Orgmode
 	["@org.headline.level1"] = { fg = c.volt, bold = true },
 	["@org.headline.level2"] = { fg = c.cyan_syn, bold = true },
 	["@org.headline.level3"] = { fg = c.violet_syn, bold = true },
@@ -460,7 +283,7 @@ local groups = {
 	["@org.agenda.deadline"] = { fg = c.signal_syn, bold = true },
 	["@org.agenda.day"] = { fg = c.volt, bold = true },
 
-	-- Standard Syntax (Option A: functions lead, keywords calm, bold restrained)
+	-- Standard Syntax
 	Comment = { fg = c.muted, italic = true },
 	Constant = { fg = c.amber_syn },
 	String = { fg = c.volt_syn },
@@ -497,7 +320,7 @@ local groups = {
 	Error = { fg = c.fg_bright, bg = c.signal, bold = true },
 	Todo = { fg = c.bg, bg = c.amber, bold = true },
 
-	-- Treesitter (C, C++, Odin, Zig, Lua, Gleam, Haskell, Fish, PowerShell)
+	-- Treesitter
 	["@variable"] = { fg = c.fg },
 	["@variable.builtin"] = { fg = c.signal_syn, italic = true },
 	["@variable.parameter"] = { fg = c.fg_dim, italic = true },
@@ -536,7 +359,7 @@ local groups = {
 	["@comment.warning"] = { fg = c.bg, bg = c.amber, bold = true },
 	["@comment.note"] = { fg = c.bg, bg = c.cyan, bold = true },
 
-	-- Markdown / Neowiki
+	-- HTML / Markup
 	["@markup.heading"] = { fg = c.volt, bold = true },
 	["@markup.heading.1"] = { fg = c.volt, bold = true },
 	["@markup.heading.2"] = { fg = c.cyan_syn, bold = true },
@@ -558,7 +381,7 @@ local groups = {
 	["@tag.attribute"] = { fg = c.amber_syn },
 	["@tag.delimiter"] = { fg = c.fg_dim },
 
-	-- LSP Semantic Tokens (keeps clangd/ols/zls/lua_ls aligned with Treesitter)
+	-- LSP Semantic Tokens
 	["@lsp.type.comment"] = {},
 	["@lsp.type.variable"] = {},
 	["@lsp.type.function"] = { link = "@function.call" },

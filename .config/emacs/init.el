@@ -11,20 +11,24 @@
 (prefer-coding-system 'utf-8)
 (setq default-buffer-file-coding-system 'utf-8)
 
-(defun marathon--setup-font (&optional frame)
-  "Apply the first available Nerd Font to FRAME."
-  (with-selected-frame (or frame (selected-frame))
-    (when (display-graphic-p)
-      (let* ((height (if (eq system-type 'windows-nt) 130 140))
-             (font (seq-find
-                    (lambda (f) (find-font (font-spec :name f)))
-                    '("JetBrainsMono Nerd Font" "JetBrainsMono NF"
-                      "IosevkaTerm NF" "Iosevka NF" "Consolas" "Monospace"))))
-        (when font
-          (set-face-attribute 'default frame :family font :height height))))))
+(defconst my/font-candidates
+  '("IosevkaTermSlab NF" "JetBrainsMono NF"
+    "IosevkaTerm NF" "Iosevka NF" "Consolas" "Monospace"))
 
-(add-hook 'after-make-frame-functions #'marathon--setup-font)
-(marathon--setup-font)
+(defun my/setup-font (&optional frame)
+  "Apply the first available font globally once a GUI frame exists."
+  (when (display-graphic-p frame)
+    (when-let ((font (seq-find (lambda (f) (find-font (font-spec :family f) frame))
+                               my/font-candidates)))
+      (set-face-attribute 'default nil
+                          :family font
+                          :height (if (eq system-type 'windows-nt) 150 160)
+                          :weight 'medium))
+    (remove-hook 'after-make-frame-functions #'my/setup-font)))
+
+(if (daemonp)
+    (add-hook 'after-make-frame-functions #'my/setup-font)
+  (my/setup-font))
 
 (setq-default
  tab-width 4
@@ -102,7 +106,7 @@
 ;; ==               3. THEME & ZERO-ALLOCATION MODE-LINE                   == ;;
 ;; ========================================================================== ;;
 
-(load-theme 'marathon t)
+(load-theme 'vellum t)
 
 (defconst marathon--ml-rw-str     (propertize "▌ RW "     'face 'marathon-ml-normal))
 (defconst marathon--ml-ro-badge   (propertize "▌ RO "     'face 'marathon-ml-ro))
